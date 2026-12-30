@@ -1,311 +1,1528 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>İsteriz - Tersine İlan Pazaryeri</title>
-    <!-- Tailwind CSS (Görsel Tasarım İçin) -->
+    <title>isteriz — Alıcı ve Satıcı İlan Pazaryeri</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide İkonlar -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .hero-buy { background: linear-gradient(120deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%); }
+        .hero-sell { background: linear-gradient(120deg, #4c1d95 0%, #6d28d9 55%, #7c3aed 100%); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .theme-transition { transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease; }
+        .bg-mesh-buy {
+            background-color: #f8fafc;
+            background-image:
+                radial-gradient(at 8% 12%, rgba(29, 78, 216, 0.08) 0px, transparent 42%),
+                radial-gradient(at 92% 10%, rgba(249, 115, 22, 0.08) 0px, transparent 38%),
+                radial-gradient(at 50% 95%, rgba(14, 165, 233, 0.06) 0px, transparent 45%);
+        }
+        .bg-mesh-sell {
+            background-color: #faf9ff;
+            background-image:
+                radial-gradient(at 8% 12%, rgba(109, 40, 217, 0.09) 0px, transparent 42%),
+                radial-gradient(at 92% 10%, rgba(249, 115, 22, 0.09) 0px, transparent 38%),
+                radial-gradient(at 50% 95%, rgba(168, 85, 247, 0.06) 0px, transparent 45%);
+        }
+    </style>
 </head>
-<body class="bg-slate-50 font-sans text-slate-900 pb-12">
+<body id="page-body" class="bg-mesh-buy text-slate-900 font-sans min-h-screen flex flex-col theme-transition">
 
-    <!-- 1. ÜST BAR (HEADER) -->
-    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-            
-            <!-- LOGO & SOL ÜST MOD TOGGLE -->
-            <div class="flex items-center gap-6">
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-black text-xl shadow-md">
-                        İ
-                    </div>
-                    <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent hidden sm:inline">
-                        isteriz
-                    </span>
-                </div>
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+            <!-- Sol: Logo + Alıcı/Satıcı Toggle -->
+            <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+                <button type="button" id="btn-logo" class="flex items-center gap-2.5 group focus:outline-none">
+                    <span id="logo-mark" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-700 to-sky-500 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-blue-600/25 ring-2 ring-white group-hover:scale-105 transition-all">İ</span>
+                    <span id="logo-text" class="hidden sm:inline font-black text-2xl sm:text-[26px] tracking-tight bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600 bg-clip-text text-transparent transition-all">isteriz</span>
+                </button>
 
-                <!-- SOL ÜST MOD DEĞİŞTİRİCİ -->
-                <div class="bg-slate-100 p-1.5 rounded-2xl flex items-center border border-slate-200 shadow-inner">
-                    <button id="btn-mode-buy" onclick="setMode('BUY')" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 bg-indigo-600 text-white shadow-md">
-                        <i data-lucide="search" class="w-4 h-4"></i>
-                        <span>Alıcı Modu <span class="opacity-75 hidden md:inline">(Arananlar)</span></span>
+                <div class="relative bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center shadow-inner" role="tablist" aria-label="Pazar Modu">
+                    <div id="mode-slider" class="absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-blue-700 rounded-lg shadow-sm transition-all duration-300 ease-out"></div>
+                    <button type="button" id="btn-mode-buy" class="relative z-10 flex items-center justify-center gap-1.5 w-[72px] sm:w-[88px] py-1.5 rounded-lg text-xs sm:text-sm font-bold text-white transition-colors">
+                        <span id="icon-mode-buy" class="inline-flex"></span>
+                        <span>Alıcı</span>
                     </button>
-
-                    <button id="btn-mode-sell" onclick="setMode('SELL')" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900">
-                        <i data-lucide="tag" class="w-4 h-4"></i>
-                        <span>Satıcı Modu <span class="opacity-75 hidden md:inline">(Satılıklar)</span></span>
+                    <button type="button" id="btn-mode-sell" class="relative z-10 flex items-center justify-center gap-1.5 w-[72px] sm:w-[88px] py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-colors">
+                        <span id="icon-mode-sell" class="inline-flex"></span>
+                        <span>Satıcı</span>
                     </button>
                 </div>
             </div>
 
-            <!-- İLAN VER BUTONU -->
-            <button onclick="openModal()" id="btn-add-listing" class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white text-sm shadow-lg transition-all bg-indigo-600 hover:bg-indigo-700">
-                <i data-lucide="plus-circle" class="w-5 h-5"></i>
-                <span id="txt-add-btn">Alım İlanı Ver (Arıyorum)</span>
-            </button>
+            <!-- Orta: Arama (Masaüstü) -->
+            <div class="hidden lg:flex flex-1 max-w-md mx-2">
+                <div class="relative w-full">
+                    <span class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" id="icon-search-d"></span>
+                    <input id="search-desktop" type="text" placeholder="İlan no (#IST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    <button id="clear-search-desktop" type="button" aria-label="Temizle" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"></button>
+                </div>
+            </div>
+
+            <!-- Sağ: Mesajlar, Üyelik, İlan Ver -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-header-messages" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+                    <span id="icon-header-msg" class="inline-flex text-slate-600"></span>
+                    <span class="hidden md:inline">Mesajlar</span>
+                    <span id="header-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-black flex items-center justify-center shadow">0</span>
+                </button>
+
+                <button type="button" id="btn-auth-open" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 transition">
+                    <span id="icon-header-user" class="inline-flex text-slate-600"></span>
+                    <span class="hidden sm:inline">Giriş Yap / Üye Ol</span>
+                    <span class="sm:hidden">Giriş</span>
+                </button>
+
+                <div id="user-menu-wrap" class="hidden relative">
+                    <button type="button" id="btn-user-menu" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+                        <span id="user-avatar" class="w-7 h-7 rounded-lg bg-blue-700 text-white font-extrabold text-xs flex items-center justify-center">D</span>
+                        <span id="user-name-short" class="hidden sm:inline text-xs font-bold text-slate-800 max-w-[110px] truncate">Kullanıcı</span>
+                        <span id="icon-user-chevron" class="inline-flex text-slate-500"></span>
+                    </button>
+                    <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50">
+                        <div class="px-4 py-2 border-b border-slate-100">
+                            <div id="dd-name" class="text-xs font-extrabold text-slate-900 truncate">Ad Soyad</div>
+                            <div id="dd-email" class="text-[11px] text-slate-500 truncate">mail@ornek.com</div>
+                        </div>
+                        <button type="button" id="dd-open-messages" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+                            <span>Mesajlar & Teklifler</span>
+                            <span id="dd-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black">0</span>
+                        </button>
+                        <button type="button" id="dd-logout" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 text-left">Çıkış Yap</button>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-header-post" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm text-white bg-orange-500 hover:bg-orange-600 shadow-sm transition">
+                    <span id="icon-header-plus" class="inline-flex"></span>
+                    <span>İlan Ver</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <!-- 2. BİLGİLENDİRME BANTI -->
-    <section id="hero-banner" class="py-6 px-4 border-b bg-indigo-900 text-indigo-100 border-indigo-800 transition-colors">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider opacity-80 mb-1">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-                    <span id="banner-tag">Tersine Pazaryeri Aktif</span>
-                </div>
-                <h1 id="banner-title" class="text-2xl font-black text-white">
-                    🎯 Alıcılar Bütçesini Koydu, Satıcılardan Teklif Bekliyor
-                </h1>
-                <p id="banner-desc" class="text-sm opacity-90 mt-1 max-w-2xl">
-                    Elinizde ihtiyacınız olmayan bir ürün mü var? Aşağıdaki alıcılardan uygun bütçeli olana hemen teklif verin ve anında nakde çevirin.
-                </p>
-            </div>
-
-            <div class="bg-white/10 backdrop-blur-md p-3.5 rounded-xl border border-white/10 flex items-center gap-3">
-                <i data-lucide="shield-check" class="w-8 h-8 text-amber-400 shrink-0"></i>
-                <div class="text-xs">
-                    <div class="font-bold text-white">Spam & Çöplük Koruması</div>
-                    <div class="opacity-80">Piyasa altı gerçek dışı bütçeler engellenir.</div>
-                </div>
-            </div>
+    <!-- HERO ŞERİDİ -->
+    <section id="hero-banner" class="hero-buy text-white shadow-md relative overflow-hidden theme-transition">
+        <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-orange-400/20 blur-3xl pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 relative z-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <h1 id="hero-slogan" class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight leading-snug text-center sm:text-left">
+                İhtiyacını gir, bütçeni yaz, ilanını oluştur. Teklifler sana gelsin.
+            </h1>
+            <button type="button" id="btn-hero-post" class="shrink-0 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-black text-base shadow-lg ring-4 ring-white/15 active:scale-[0.98] transition">
+                <span id="icon-hero-plus" class="inline-flex"></span>
+                <span>İlan Ver</span>
+            </button>
         </div>
     </section>
 
-    <!-- 3. FİLTRELER VE ARAMA -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div class="flex flex-col md:flex-row gap-4 items-center justify-between mb-8">
-            <div class="relative w-full md:w-96">
-                <i data-lucide="search" class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                <input type="text" id="search-input" onkeyup="renderListings()" placeholder="Aranan ürünlerde ara..." class="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
+    <!-- VİTRİN & FİLTRELER -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3 flex-wrap">
+                <h2 id="showcase-title" class="text-2xl font-black text-slate-900 tracking-tight">Alıcı İlanları</h2>
+                <span id="showcase-count" class="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">0 ilan</span>
             </div>
 
-            <div class="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
-                <button onclick="setCategory('Tümü')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Tümü</button>
-                <button onclick="setCategory('Telefon')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">Telefon</button>
-                <button onclick="setCategory('Bilgisayar')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">Bilgisayar</button>
-                <button onclick="setCategory('Vasıta')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">Vasıta</button>
-                <button onclick="setCategory('Oyun Konsolu')" class="cat-btn px-4 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">Oyun Konsolu</button>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <select id="sort-select" aria-label="Sıralama" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <option value="newest">En Yeni</option>
+                    <option value="no_desc">İlan No (Azalan)</option>
+                    <option value="no_asc">İlan No (Artan)</option>
+                    <option value="price_asc">Fiyat / Bütçe (Artan)</option>
+                    <option value="price_desc">Fiyat / Bütçe (Azalan)</option>
+                    <option value="most_offers">En Çok Teklif</option>
+                </select>
+
+                <div class="inline-flex items-center bg-white border border-slate-200 p-1 rounded-xl shadow-sm" role="group" aria-label="Görünüm">
+                    <button type="button" id="btn-view-list" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white transition" title="Liste Görünümü">
+                        <span id="icon-view-list" class="inline-flex"></span>
+                        <span class="hidden sm:inline">Liste</span>
+                    </button>
+                    <button type="button" id="btn-view-grid" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition" title="Büyük Kart Görünümü">
+                        <span id="icon-view-grid" class="inline-flex"></span>
+                        <span class="hidden sm:inline">Büyük Kart</span>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- 4. İLAN KARTLARI LİSTESİ -->
-        <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Dinamik İlanlar Buraya Gelecek -->
+        <!-- Mobil Arama -->
+        <div class="lg:hidden mb-4">
+            <div class="relative w-full">
+                <span class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" id="icon-search-m"></span>
+                <input id="search-mobile" type="text" placeholder="İlan no (#IST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                <button id="clear-search-mobile" type="button" aria-label="Temizle" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"></button>
+            </div>
         </div>
+
+        <!-- Kategori Hapları -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5"></div>
+
+        <!-- Karşı Mod Eşleşme Önerisi -->
+        <div id="opposite-mode-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-orange-50 border border-orange-200 text-orange-900 text-xs font-semibold flex flex-wrap items-center justify-between gap-2"></div>
+
+        <!-- İlanlar Alanı -->
+        <div id="listings-container" class="flex flex-col gap-3"></div>
     </main>
 
-    <!-- 5. İLAN VERME MODALI (PENCERESİ) -->
-    <div id="modal-add" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center mb-4">
-                <h2 id="modal-add-title" class="text-xl font-bold text-slate-900">🎯 Yeni Alım İlanı Oluştur</h2>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x-circle" class="w-6 h-6"></i></button>
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-black text-slate-800 text-sm">isteriz</span>
+                <span class="text-slate-300">|</span>
+                <span>© 2026 Tüm hakları saklıdır.</span>
+            </div>
+            <div class="flex items-center gap-4 font-medium">
+                <button type="button" id="footer-buy" class="hover:text-slate-800 transition">Alıcı İlanları</button>
+                <button type="button" id="footer-sell" class="hover:text-slate-800 transition">Satıcı İlanları</button>
+                <button type="button" id="footer-post" class="hover:text-slate-800 transition">İlan Ver</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL 1: GİRİŞ / ÜYE OL -->
+    <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900">Hesabınıza Giriş Yapın</h2>
+                    <p class="text-xs font-medium text-slate-500 mt-1">Devam etmek için giriş yapın veya ücretsiz üye olun.</p>
+                </div>
+                <button type="button" data-close="modal-auth" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"></button>
             </div>
 
-            <div id="validation-error" class="hidden mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium"></div>
+            <div id="auth-gate-note" class="hidden mx-6 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+                İlan vermek, teklif göndermek veya mesaj yazmak için giriş yapmalısınız.
+            </div>
 
-            <form onsubmit="handleCreateListing(event)" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
-                    <select id="form-category" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
-                        <option value="Telefon">Telefon (Min: 2.000 TL)</option>
-                        <option value="Bilgisayar">Bilgisayar (Min: 5.000 TL)</option>
-                        <option value="Vasıta">Vasıta (Min: 50.000 TL)</option>
-                        <option value="Oyun Konsolu">Oyun Konsolu (Min: 3.000 TL)</option>
-                    </select>
+            <div class="px-6 pt-4">
+                <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="tab-login" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">Giriş Yap</button>
+                    <button type="button" id="tab-register" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Üye Ol</button>
                 </div>
+            </div>
 
+            <div id="auth-error" class="hidden mx-6 mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
+
+            <form id="form-login" class="p-6 space-y-3.5">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">İlan Başlığı</label>
-                    <input type="text" id="form-title" placeholder="Örn: Temiz Garantili iPhone 13 Pro Arıyorum" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" required>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">E-posta</label>
+                    <input id="login-email" type="email" placeholder="demo@isteriz.com" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
                 </div>
-
                 <div>
-                    <label id="lbl-price" class="block text-xs font-bold text-slate-700 mb-1">Maksimum Ayrılan Bütçe (TL)</label>
-                    <input type="number" id="form-price" placeholder="Bütçenizi girin..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" required>
-                    <span class="text-[11px] text-slate-400 mt-1 block">*Piyasa çöp/spam ilanlarını önlemek için taban bütçe uygulanır.</span>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Şifre</label>
+                    <input id="login-password" type="password" placeholder="••••••" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
                 </div>
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-blue-700 hover:bg-blue-800 shadow-md transition">Giriş Yap</button>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 flex items-center justify-between gap-2">
+                    <span><strong>Demo:</strong> demo@isteriz.com / 123456</span>
+                    <button type="button" id="btn-fill-demo" class="text-blue-700 font-bold hover:underline shrink-0">Doldur</button>
+                </div>
+            </form>
 
+            <form id="form-register" class="hidden p-6 space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Şehir</label>
-                    <select id="form-city" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
-                        <option value="İstanbul">İstanbul</option>
-                        <option value="Ankara">Ankara</option>
-                        <option value="İzmir">İzmir</option>
-                        <option value="Bursa">Bursa</option>
-                    </select>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Ad Soyad</label>
+                    <input id="reg-name" type="text" placeholder="Örn: Ahmet Yılmaz" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-600">
                 </div>
-
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Detaylı Açıklama</label>
-                    <textarea id="form-desc" rows="3" placeholder="Aradığınız/sattığınız ürün hakkındaki detayları yazın..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" required></textarea>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">E-posta</label>
+                    <input id="reg-email" type="email" placeholder="ornek@eposta.com" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-600">
                 </div>
-
-                <button type="submit" id="btn-submit-listing" class="w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 text-sm">
-                    İlanı Yayınla
-                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şehir</label>
+                        <select id="reg-city" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-violet-600">
+                            <option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Bursa</option><option>Antalya</option><option>Konya</option><option>Adana</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şifre</label>
+                        <input id="reg-password" type="password" minlength="4" placeholder="En az 4 karakter" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-600">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl font-bold text-sm text-white bg-violet-700 hover:bg-violet-800 shadow-md transition">Üye Ol ve Devam Et</button>
             </form>
         </div>
     </div>
 
-    <!-- JAVASCRIPT KODLARI (SİSTEMİN ÇALIŞMA MANTIĞI) -->
-    <script>
-        // KATEGORİ SPAM / TABAN BÜTÇE SINIRLARI
-        const CATEGORY_LIMITS = {
-            'Telefon': 2000,
-            'Bilgisayar': 5000,
-            'Vasıta': 50000,
-            'Oyun Konsolu': 3000
-        };
+    <!-- MODAL 2: İLAN VER -->
+    <div id="modal-create" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white z-10 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 id="create-title" class="text-lg font-black text-slate-900">Yeni Alıcı İlanı</h2>
+                <button type="button" data-close="modal-create" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"></button>
+            </div>
+            <form id="form-create" class="p-6 space-y-4">
+                <div id="create-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+                        <select id="c-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option value="Telefon">Telefon</option>
+                            <option value="Bilgisayar">Bilgisayar</option>
+                            <option value="Vasıta">Vasıta</option>
+                            <option value="Oyun Konsolu">Oyun Konsolu</option>
+                            <option value="Ev & Yaşam">Ev & Yaşam</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Şehir</label>
+                        <select id="c-city" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            <option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Bursa</option><option>Antalya</option><option>Konya</option><option>Adana</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">İlan Başlığı</label>
+                    <input id="c-title" type="text" placeholder="Örn: Temiz iPhone 14 Pro 256 GB arıyorum" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div>
+                    <label id="c-price-label" class="block text-xs font-bold text-slate-700 mb-1">Maksimum Bütçe (TL)</label>
+                    <input id="c-price" type="number" min="1" placeholder="Örn: 48000" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Açıklama</label>
+                    <textarea id="c-desc" rows="3" placeholder="Ürün durumu, garanti, teslimat veya beklentilerinizi yazın..." required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+                </div>
 
-        // İLK YÜKLENEN MANTIKLI İLANLAR
-        let listings = [
-            { id: '1', type: 'BUY', title: 'M1/M2 MacBook Air 16GB RAM Arıyorum', category: 'Bilgisayar', price: 28000, city: 'İstanbul', offers: 3, desc: 'Yazılım geliştirme için temiz, tamirsiz MacBook Air arıyorum. Bütçem nakit hazırdır.' },
-            { id: '2', type: 'BUY', title: 'Temiz iPhone 13 / 14 (Garantili)', category: 'Telefon', price: 24000, city: 'Ankara', offers: 5, desc: 'Kutulu faturalı, ekranda derin çizik olmayan cihazlar teklif versin lütfen.' },
-            { id: '3', type: 'SELL', title: 'Sony PlayStation 5 Slim 1TB + 2. Kol', category: 'Oyun Konsolu', price: 19500, city: 'İzmir', offers: 2, desc: 'Eurasia garantili, çok az kullanıldı. Kutulu ve faturalı.' }
-        ];
+                <!-- Çoklu Görsel Yükleme -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Görseller <span class="text-slate-400 font-semibold normal-case">(İsteğe bağlı)</span></span>
+                        <span id="c-img-count" class="text-[11px] font-bold text-slate-500 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">0 / 6</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="c-img-input" class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-600 bg-white hover:bg-blue-50/40 text-xs font-bold text-slate-700 transition">
+                            <span>Fotoğraf Ekle</span>
+                        </label>
+                        <input id="c-img-input" type="file" accept="image/*" multiple class="hidden">
+                        <span class="text-[11px] text-slate-500">En fazla 6 fotoğraf. 1. sıradaki görsel kapak fotoğrafı olur.</span>
+                    </div>
+                    <div id="c-img-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 empty:hidden"></div>
+                </div>
 
-        let currentMode = 'BUY';
-        let currentCategory = 'Tümü';
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close="modal-create" class="px-5 py-2.5 rounded-xl font-bold text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Vazgeç</button>
+                    <button id="c-submit-btn" type="submit" class="px-6 py-2.5 rounded-xl font-bold text-sm text-white bg-blue-700 hover:bg-blue-800 shadow-md transition">İlanı Yayınla</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-        // SAYFA YÜKLENDİĞİNDE
-        window.onload = function() {
-            lucide.createIcons();
-            renderListings();
-        };
+    <!-- MODAL 3: İLAN DETAY, GALERİ, TEKLİF & MESAJ -->
+    <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 bg-white z-10 px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="d-copy-no" class="inline-flex items-center gap-1 text-[11px] font-black font-mono px-2.5 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-700 transition">#IST-1001</button>
+                    <span id="d-type-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">Alıcı İlanı</span>
+                    <span id="d-cat-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Telefon</span>
+                </div>
+                <button type="button" data-close="modal-detail" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"></button>
+            </div>
 
-        // MOD DEĞİŞTİRME (ALICI / SATICI)
-        function setMode(mode) {
-            currentMode = mode;
-            const btnBuy = document.getElementById('btn-mode-buy');
-            const btnSell = document.getElementById('btn-mode-sell');
-            const hero = document.getElementById('hero-banner');
-            const addBtn = document.getElementById('btn-add-listing');
-
-            if (mode === 'BUY') {
-                btnBuy.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 bg-indigo-600 text-white shadow-md";
-                btnSell.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
-                hero.className = "py-6 px-4 border-b bg-indigo-900 text-indigo-100 border-indigo-800 transition-colors";
-                addBtn.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white text-sm shadow-lg transition-all bg-indigo-600 hover:bg-indigo-700";
-                
-                document.getElementById('banner-tag').innerText = "Tersine Pazaryeri Aktif";
-                document.getElementById('banner-title').innerText = "🎯 Alıcılar Bütçesini Koydu, Satıcılardan Teklif Bekliyor";
-                document.getElementById('banner-desc').innerText = "Elinizde ihtiyacınız olmayan bir ürün mü var? Aşağıdaki alıcılardan uygun bütçeli olana hemen teklif verin.";
-                document.getElementById('txt-add-btn').innerText = "Alım İlanı Ver (Arıyorum)";
-            } else {
-                btnSell.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 bg-emerald-600 text-white shadow-md";
-                btnBuy.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 text-slate-600 hover:text-slate-900";
-                hero.className = "py-6 px-4 border-b bg-emerald-900 text-emerald-100 border-emerald-800 transition-colors";
-                addBtn.className = "flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white text-sm shadow-lg transition-all bg-emerald-600 hover:bg-emerald-700";
-                
-                document.getElementById('banner-tag').innerText = "Klasik Pazaryeri Aktif";
-                document.getElementById('banner-title').innerText = "🛍️ Satıcıların İlanları — Bütçenize Göre Teklif Yapın";
-                document.getElementById('banner-desc').innerText = "Satılıktaki ürünleri inceleyin, doğrudan alım yapın veya ilan sahibine karşı teklifinizi iletin.";
-                document.getElementById('txt-add-btn').innerText = "Satış İlanı Ver (Satıyorum)";
-            }
-            renderListings();
-        }
-
-        // KATEGORİ FİLTRELEME
-        function setCategory(cat) {
-            currentCategory = cat;
-            renderListings();
-        }
-
-        // İLANLARI EKRANA BASTIRMA
-        function renderListings() {
-            const grid = document.getElementById('listings-grid');
-            const searchVal = document.getElementById('search-input').value.toLowerCase();
-
-            const filtered = listings.filter(item => {
-                const matchMode = item.type === currentMode;
-                const matchCat = currentCategory === 'Tümü' || item.category === currentCategory;
-                const matchSearch = item.title.toLowerCase().includes(searchVal) || item.desc.toLowerCase().includes(searchVal);
-                return matchMode && matchCat && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                        <i data-lucide="alert-circle" class="w-12 h-12 text-slate-400 mx-auto mb-3"></i>
-                        <h3 class="text-lg font-bold text-slate-800">İlan Bulunamadı</h3>
-                        <p class="text-sm text-slate-500 mt-1">Bu kritere uygun ilan henüz girilmemiş.</p>
-                    </div>`;
-            } else {
-                grid.innerHTML = filtered.map(item => `
-                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
-                        <div class="p-6">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-md uppercase ${item.type === 'BUY' ? 'bg-indigo-50 text-indigo-700' : 'bg-emerald-50 text-emerald-700'}">
-                                    ${item.category}
-                                </span>
-                                <span class="text-xs text-slate-400">${item.city}</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 text-base mb-2">${item.title}</h3>
-                            <p class="text-xs text-slate-600 line-clamp-2 mb-4">${item.desc}</p>
+            <div class="p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                        <h2 id="d-title" class="text-xl font-black text-slate-900 leading-snug">Başlık</h2>
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500 mt-2">
+                            <span id="d-city">İstanbul</span>
+                            <span>•</span>
+                            <span id="d-owner">Kullanıcı</span>
+                            <span>•</span>
+                            <span id="d-date">Bugün</span>
                         </div>
-                        <div class="bg-slate-50 p-4 border-t border-slate-100 flex items-center justify-between">
+                    </div>
+                    <div id="d-price-box" class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 sm:text-right shrink-0">
+                        <div id="d-price-label" class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Maks. Bütçe</div>
+                        <div id="d-price" class="text-xl font-black text-slate-900">0 TL</div>
+                    </div>
+                </div>
+
+                <div id="d-gallery" class="hidden space-y-2.5">
+                    <div class="relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[16/9] max-h-72">
+                        <img id="d-main-img" src="" alt="İlan görseli" class="w-full h-full object-cover">
+                        <span id="d-img-counter" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/80 text-white text-[11px] font-bold">1 / 1</span>
+                    </div>
+                    <div id="d-thumbs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <p id="d-desc" class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-2xl p-4 leading-relaxed"></p>
+
+                <!-- Teklif Ver Formu -->
+                <div class="border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-black text-slate-900 mb-2.5">Teklif Ver</h3>
+                    <form id="form-offer" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <span class="text-[10px] uppercase font-bold text-slate-400 block">${item.type === 'BUY' ? 'Maks Bütçe' : 'Satış Fiyatı'}</span>
-                                <span class="text-lg font-black text-slate-900">${item.price.toLocaleString('tr-TR')} TL</span>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Teklif Tutarı (TL)</label>
+                                <input id="o-price" type="number" min="1" required placeholder="Örn: 50000" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600">
                             </div>
-                            <button onclick="alert('Teklifiniz başarıyla ilan sahibine iletildi!')" class="px-4 py-2 rounded-xl text-xs font-bold text-white ${item.type === 'BUY' ? 'bg-indigo-600' : 'bg-emerald-600'}">
-                                ${item.type === 'BUY' ? 'Satış Teklifi Ver' : 'Teklif Yap'} (${item.offers})
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Notunuz</label>
+                                <input id="o-note" type="text" required placeholder="Örn: Kutulu faturalı, bugün elden teslim." class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button id="o-submit-btn" type="submit" class="px-5 py-2 rounded-xl font-bold text-xs text-white bg-blue-700 hover:bg-blue-800 shadow-sm transition">Teklif Gönder</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Mesaj Yaz Formu -->
+                <div class="border-t border-slate-200 pt-4">
+                    <h3 class="text-sm font-black text-slate-900 mb-2.5">İlan Sahibine Mesaj Yaz</h3>
+                    <form id="form-direct-msg" class="flex flex-col sm:flex-row gap-2">
+                        <input id="dm-text" type="text" required placeholder="Ürün durumu, teslimat veya detay sorabilirsiniz..." class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-orange-500 hover:bg-orange-600 shadow-sm transition shrink-0">Mesaj Gönder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: KOMPAKT MESAJLAR & TEKLİFLER MERKEZİ (h-[560px] max-h-[85vh]) -->
+    <div id="modal-inbox" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full h-[560px] max-h-[85vh] shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <!-- Üst Bar -->
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-black text-xs">M</div>
+                    <div>
+                        <h2 class="text-base font-black text-slate-900 leading-none">Mesajlar & Teklifler</h2>
+                        <p id="inbox-user-label" class="text-[11px] text-slate-500 mt-0.5">-</p>
+                    </div>
+                </div>
+                <button type="button" data-close="modal-inbox" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"></button>
+            </div>
+
+            <!-- Gövde -->
+            <div class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0">
+                <!-- Sol Sidebar: Sekmeler + Liste -->
+                <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col min-h-0 bg-slate-50/70">
+                    <div class="p-2.5 border-b border-slate-200 bg-white shrink-0">
+                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" id="inbox-tab-messages" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition">
+                                <span>Mesajlar</span>
+                                <span id="badge-tab-msg" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black leading-none">0</span>
+                            </button>
+                            <button type="button" id="inbox-tab-offers" class="py-1.5 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+                                <span>Teklifler</span>
+                                <span id="badge-tab-off" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black leading-none">0</span>
                             </button>
                         </div>
                     </div>
-                `).join('');
+                    <div id="inbox-left-list" class="flex-1 overflow-y-auto divide-y divide-slate-100"></div>
+                </div>
+
+                <!-- Sağ Panel: Detay -->
+                <div id="inbox-right-panel" class="md:col-span-7 flex flex-col min-h-0 bg-white">
+                    <!-- Dinamik Mesaj veya Teklif Detayı -->
+                    <div id="inbox-right-header" class="px-5 py-3 border-b border-slate-100 bg-slate-50/50 shrink-0">
+                        <div class="text-xs font-bold text-slate-500">Seçim yapın</div>
+                    </div>
+                    <div id="inbox-right-body" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/30"></div>
+                    <form id="inbox-reply-form" class="hidden p-3 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0">
+                        <input id="inbox-reply-input" type="text" required placeholder="Yanıt yazın..." class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition shrink-0">Gönder</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 z-50 transition-all duration-300 translate-y-2 opacity-0">
+        <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold"></div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // --- INLINE SVG İKONLAR (Harici CDN bağımlılığı yok) ---
+        var SVG = {
+            search: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+            tag: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
+            msg: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+            user: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+            plus: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+            list: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>',
+            grid: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
+            x: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+            chevDown: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+            copy: '<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+            pin: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+            phone: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>',
+            laptop: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="12" x="3" y="4" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>',
+            car: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+            gamepad: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>',
+            home: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+        };
+
+        var KEYS = {
+            LISTINGS: 'isteriz_final_listings_v1',
+            USERS: 'isteriz_final_users_v1',
+            SESSION: 'isteriz_final_session_v1',
+            MESSAGES: 'isteriz_final_messages_v1',
+            OFFERS: 'isteriz_final_offers_v1',
+            VIEW: 'isteriz_final_view_v1'
+        };
+
+        var CATEGORIES = ['Tümü', 'Telefon', 'Bilgisayar', 'Vasıta', 'Oyun Konsolu', 'Ev & Yaşam'];
+
+        var CAT_STYLE = {
+            'Telefon': { border: 'border-l-sky-500 border-t-sky-500', badge: 'bg-sky-50 text-sky-700 border-sky-200', pillActive: 'bg-sky-600 text-white border-sky-600', pillIdle: 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50 hover:text-sky-700', box: 'bg-sky-50 text-sky-500', icon: SVG.phone },
+            'Bilgisayar': { border: 'border-l-violet-500 border-t-violet-500', badge: 'bg-violet-50 text-violet-700 border-violet-200', pillActive: 'bg-violet-600 text-white border-violet-600', pillIdle: 'bg-white text-slate-700 border-slate-200 hover:bg-violet-50 hover:text-violet-700', box: 'bg-violet-50 text-violet-500', icon: SVG.laptop },
+            'Vasıta': { border: 'border-l-orange-500 border-t-orange-500', badge: 'bg-orange-50 text-orange-800 border-orange-200', pillActive: 'bg-orange-500 text-white border-orange-500', pillIdle: 'bg-white text-slate-700 border-slate-200 hover:bg-orange-50 hover:text-orange-800', box: 'bg-orange-50 text-orange-500', icon: SVG.car },
+            'Oyun Konsolu': { border: 'border-l-indigo-500 border-t-indigo-500', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', pillActive: 'bg-indigo-600 text-white border-indigo-600', pillIdle: 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50 hover:text-indigo-700', box: 'bg-indigo-50 text-indigo-500', icon: SVG.gamepad },
+            'Ev & Yaşam': { border: 'border-l-amber-500 border-t-amber-500', badge: 'bg-amber-50 text-amber-800 border-amber-200', pillActive: 'bg-amber-500 text-white border-amber-500', pillIdle: 'bg-white text-slate-700 border-slate-200 hover:bg-amber-50 hover:text-amber-800', box: 'bg-amber-50 text-amber-500', icon: SVG.home }
+        };
+
+        var SEED_USERS = [
+            { id: 'u-demo', name: 'Demo Kullanıcı', email: 'demo@isteriz.com', city: 'İstanbul', password: '123456' }
+        ];
+
+        var SEED_LISTINGS = [
+            { id: 'lst-1001', no: 1001, type: 'BUY', title: 'Kutulu Faturalı iPhone 14 Pro 256 GB Arıyorum', category: 'Telefon', city: 'İstanbul', price: 52000, ownerId: 'u-demo', ownerName: 'Demo Kullanıcı', date: '1 saat önce', createdAt: Date.now() - 3600000, desc: 'TR kayıtlı, değişensiz ve pil sağlığı %85 üzeri cihaz arıyorum. Kadıköy veya Ümraniye elden teslim.', images: [] },
+            { id: 'lst-1002', no: 1002, type: 'BUY', title: 'Yazılım İçin MacBook Pro M2 / M3 (16 GB RAM)', category: 'Bilgisayar', city: 'Ankara', price: 56000, ownerId: 'u-s2', ownerName: 'Zeynep Demir', date: '5 saat önce', createdAt: Date.now() - 18000000, desc: 'Pil döngüsü düşük, ekranı çiziksiz cihaz arıyorum. Bütçem nakit hazırdır.', images: [] },
+            { id: 'lst-1003', no: 1003, type: 'BUY', title: '2020 Üzeri Otomatik Renault Megane veya Corolla', category: 'Vasıta', city: 'Bursa', price: 1180000, ownerId: 'u-s3', ownerName: 'Hakan Şahin', date: 'Dün', createdAt: Date.now() - 50400000, desc: 'Aile kullanımı için ağır hasar kayıtsız, bakımları yapılmış otomatik sedan araç arıyorum.', images: [] },
+            { id: 'lst-1004', no: 1004, type: 'SELL', title: 'Sıfır Ayarında Samsung Galaxy S24 Ultra 256 GB', category: 'Telefon', city: 'İstanbul', price: 61500, ownerId: 'u-demo', ownerName: 'Demo Kullanıcı', date: '2 saat önce', createdAt: Date.now() - 7200000, desc: '18 ay Türkiye garantili, çiziksiz, orijinal kutusu ve faturası mevcut.', images: [] },
+            { id: 'lst-1005', no: 1005, type: 'SELL', title: 'Çift Kollu Sony PlayStation 5 Slim 1 TB + 2 Oyun', category: 'Oyun Konsolu', city: 'İzmir', price: 22500, ownerId: 'u-s5', ownerName: 'Tarık Vural', date: '7 saat önce', createdAt: Date.now() - 25200000, desc: 'Eurasia garantili, çok az kullanıldı. Kutusu ve faturası eksiksiz.', images: [] },
+            { id: 'lst-1006', no: 1006, type: 'SELL', title: 'Dyson V15 Detect Kablosuz Süpürge (Garantili)', category: 'Ev & Yaşam', city: 'Ankara', price: 24900, ownerId: 'u-s6', ownerName: 'Elif Naz', date: 'Dün', createdAt: Date.now() - 64800000, desc: 'Tüm başlıkları mevcut, faturalı ve 10 ay garantisi devam etmektedir.', images: [] }
+        ];
+
+        var SEED_MESSAGES = [
+            { id: 'm-1', threadId: 'lst-1001__u-demo_u-s1', listingId: 'lst-1001', listingNo: 1001, listingTitle: 'Kutulu Faturalı iPhone 14 Pro 256 GB Arıyorum', senderId: 'u-s1', senderName: 'Mert Aydın', recipientId: 'u-demo', recipientName: 'Demo Kullanıcı', text: 'Merhaba, #IST-1001 ilanınız için elimde pil %89 kutulu cihaz var. Görüşebilir miyiz?', date: '30 dk önce', createdAt: Date.now() - 1800000, readBy: ['u-s1'] }
+        ];
+
+        var SEED_OFFERS = [
+            { id: 'of-1', listingId: 'lst-1001', listingNo: 1001, listingTitle: 'Kutulu Faturalı iPhone 14 Pro 256 GB Arıyorum', senderId: 'u-s1', senderName: 'Mert Aydın', recipientId: 'u-demo', recipientName: 'Demo Kullanıcı', price: 51500, note: 'Pil sağlığı %89, uzay siyahı, kutulu ve faturasıyla elden teslim.', status: 'pending', date: '20 dk önce', createdAt: Date.now() - 1200000 },
+            { id: 'of-2', listingId: 'lst-1004', listingNo: 1004, listingTitle: 'Sıfır Ayarında Samsung Galaxy S24 Ultra 256 GB', senderId: 'u-s4', senderName: 'Deniz Kaya', recipientId: 'u-demo', recipientName: 'Demo Kullanıcı', price: 59000, note: 'Nakit hazır, bugün Kadıköy elden teslim alabilirim.', status: 'pending', date: '1 saat önce', createdAt: Date.now() - 3600000 }
+        ];
+
+        // --- DURUM ---
+        var state = {
+            mode: 'BUY',
+            view: 'list',
+            category: 'Tümü',
+            search: '',
+            sort: 'newest',
+            users: [],
+            currentUser: null,
+            listings: [],
+            messages: [],
+            offers: [],
+            draftImages: [],
+            activeListingId: null,
+            inboxTab: 'messages',
+            activeThreadId: null,
+            activeOfferId: null,
+            counterFormOpen: false,
+            pendingAction: null
+        };
+
+        // --- GÜVENLİ DEPOLAMA ---
+        function lsGet(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
             }
-            lucide.createIcons();
+        }
+        function lsSet(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+        function esc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function fmtTL(val) {
+            return Number(val || 0).toLocaleString('tr-TR') + ' TL';
+        }
+        function fmtCode(no) {
+            return '#IST-' + no;
+        }
+        function $(id) {
+            return document.getElementById(id);
+        }
+        function showToast(msg, isError) {
+            var wrap = $('toast');
+            var box = $('toast-box');
+            if (!wrap || !box) return;
+            box.textContent = msg;
+            box.className = isError
+                ? 'bg-rose-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-rose-600 text-xs sm:text-sm font-semibold'
+                : 'bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold';
+            wrap.classList.remove('hidden');
+            requestAnimationFrame(function () {
+                wrap.classList.remove('translate-y-2', 'opacity-0');
+            });
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(function () {
+                wrap.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(function () { wrap.classList.add('hidden'); }, 280);
+            }, 2400);
         }
 
-        // MODAL AÇ/KAPAT
-        function openModal() {
-            document.getElementById('modal-add').classList.remove('hidden');
-            document.getElementById('modal-add-title').innerText = currentMode === 'BUY' ? '🎯 Yeni Alım İlanı Oluştur' : '🛍️ Yeni Satış İlanı Oluştur';
-            document.getElementById('lbl-price').innerText = currentMode === 'BUY' ? 'Maksimum Ayrılan Bütçe (TL)' : 'Satış Fiyatı (TL)';
-            document.getElementById('btn-submit-listing').className = currentMode === 'BUY' ? 'w-full py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 text-sm' : 'w-full py-3 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 text-sm';
-        }
-        function closeModal() {
-            document.getElementById('modal-add').classList.add('hidden');
-            document.getElementById('validation-error').classList.add('hidden');
+        function mountStaticIcons() {
+            $('icon-mode-buy').innerHTML = SVG.search;
+            $('icon-mode-sell').innerHTML = SVG.tag;
+            $('icon-search-d').innerHTML = SVG.search;
+            $('icon-search-m').innerHTML = SVG.search;
+            $('clear-search-desktop').innerHTML = SVG.x;
+            $('clear-search-mobile').innerHTML = SVG.x;
+            $('icon-header-msg').innerHTML = SVG.msg;
+            $('icon-header-user').innerHTML = SVG.user;
+            $('icon-user-chevron').innerHTML = SVG.chevDown;
+            $('icon-header-plus').innerHTML = SVG.plus;
+            $('icon-hero-plus').innerHTML = SVG.plus;
+            $('icon-view-list').innerHTML = SVG.list;
+            $('icon-view-grid').innerHTML = SVG.grid;
+            var closes = document.querySelectorAll('[data-close]');
+            for (var i = 0; i < closes.length; i++) {
+                closes[i].innerHTML = SVG.x;
+            }
         }
 
-        // İLAN EKLEME VE SPAM KONTROLÜ
-        function handleCreateListing(e) {
-            e.preventDefault();
-            const category = document.getElementById('form-category').value;
-            const title = document.getElementById('form-title').value;
-            const price = parseFloat(document.getElementById('form-price').value);
-            const city = document.getElementById('form-city').value;
-            const desc = document.getElementById('form-desc').value;
-            const errDiv = document.getElementById('validation-error');
+        function loadState() {
+            state.users = lsGet(KEYS.USERS, SEED_USERS.slice());
+            state.currentUser = lsGet(KEYS.SESSION, null);
+            state.listings = lsGet(KEYS.LISTINGS, SEED_LISTINGS.slice());
+            state.messages = lsGet(KEYS.MESSAGES, SEED_MESSAGES.slice());
+            state.offers = lsGet(KEYS.OFFERS, SEED_OFFERS.slice());
+            var savedView = lsGet(KEYS.VIEW, 'list');
+            state.view = savedView === 'grid' ? 'grid' : 'list';
+        }
 
-            const minLimit = CATEGORY_LIMITS[category];
-            if (price < minLimit) {
-                errDiv.innerText = `⚠️ Spam Koruması: ${category} kategorisi için en düşük bütçe/fiyat ${minLimit.toLocaleString('tr-TR')} TL olmalıdır.`;
-                errDiv.classList.remove('hidden');
+        function openModal(id) {
+            var el = $(id);
+            if (el) el.classList.remove('hidden');
+        }
+        function closeModal(id) {
+            var el = $(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function copyText(text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Kopyalandı: ' + text);
+            } catch (e) {
+                showToast('Kopyalanamadı', true);
+            }
+            document.body.removeChild(ta);
+        }
+
+        // --- MOD & TEMA ---
+        function setMode(mode) {
+            state.mode = mode === 'SELL' ? 'SELL' : 'BUY';
+            var isBuy = state.mode === 'BUY';
+            var slider = $('mode-slider');
+            slider.style.transform = isBuy ? 'translateX(0%)' : 'translateX(100%)';
+            slider.className = 'absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg shadow-sm transition-all duration-300 ease-out ' + (isBuy ? 'bg-blue-700' : 'bg-violet-700');
+
+            $('page-body').className = 'text-slate-900 font-sans min-h-screen flex flex-col theme-transition ' + (isBuy ? 'bg-mesh-buy' : 'bg-mesh-sell');
+            $('btn-mode-buy').className = 'relative z-10 flex items-center justify-center gap-1.5 w-[72px] sm:w-[88px] py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' + (isBuy ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+            $('btn-mode-sell').className = 'relative z-10 flex items-center justify-center gap-1.5 w-[72px] sm:w-[88px] py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-colors ' + (!isBuy ? 'text-white' : 'text-slate-600 hover:text-slate-900');
+            $('logo-mark').className = 'w-10 h-10 sm:w-11 sm:h-11 rounded-2xl text-white font-black text-2xl flex items-center justify-center shadow-lg ring-2 ring-white group-hover:scale-105 transition-all ' + (isBuy ? 'bg-gradient-to-br from-blue-600 via-blue-700 to-sky-500 shadow-blue-600/25' : 'bg-gradient-to-br from-violet-700 via-purple-600 to-orange-500 shadow-violet-600/25');
+            $('logo-text').className = 'hidden sm:inline font-black text-2xl sm:text-[26px] tracking-tight bg-clip-text text-transparent transition-all ' + (isBuy ? 'bg-gradient-to-r from-blue-900 via-blue-700 to-sky-600' : 'bg-gradient-to-r from-violet-900 via-purple-700 to-orange-500');
+            $('hero-banner').className = 'text-white shadow-md relative overflow-hidden theme-transition ' + (isBuy ? 'hero-buy' : 'hero-sell');
+            $('hero-slogan').textContent = isBuy
+                ? 'İhtiyacını gir, bütçeni yaz, ilanını oluştur. Teklifler sana gelsin.'
+                : 'Ürünü ekle, fiyatını belirle, vitrine çıkar. Alıcılar sana ulaşsın.';
+            $('showcase-title').textContent = isBuy ? 'Alıcı İlanları' : 'Satıcı İlanları';
+
+            updateViewUI();
+            renderCategoryPills();
+            renderListings();
+        }
+
+        function setView(view) {
+            state.view = view === 'grid' ? 'grid' : 'list';
+            lsSet(KEYS.VIEW, state.view);
+            updateViewUI();
+            renderListings();
+        }
+
+        function updateViewUI() {
+            var activeCls = state.mode === 'BUY' ? 'bg-blue-700 text-white shadow-sm' : 'bg-violet-700 text-white shadow-sm';
+            var idleCls = 'text-slate-600 hover:text-slate-900';
+            $('btn-view-list').className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition ' + (state.view === 'list' ? activeCls : idleCls);
+            $('btn-view-grid').className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition ' + (state.view === 'grid' ? activeCls : idleCls);
+            $('listings-container').className = state.view === 'grid'
+                ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+                : 'flex flex-col gap-3';
+        }
+
+        // --- ARAMA ---
+        function setSearch(val) {
+            state.search = val || '';
+            if ($('search-desktop').value !== state.search) $('search-desktop').value = state.search;
+            if ($('search-mobile').value !== state.search) $('search-mobile').value = state.search;
+            $('clear-search-desktop').classList.toggle('hidden', !state.search);
+            $('clear-search-mobile').classList.toggle('hidden', !state.search);
+            renderListings();
+        }
+
+        // --- KATEGORİLER ---
+        function renderCategoryPills() {
+            var html = CATEGORIES.map(function (cat) {
+                var active = state.category === cat;
+                var cls = cat === 'Tümü'
+                    ? (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100')
+                    : (active ? CAT_STYLE[cat].pillActive : CAT_STYLE[cat].pillIdle);
+                var cnt = state.listings.filter(function (l) {
+                    return l.type === state.mode && (cat === 'Tümü' || l.category === cat);
+                }).length;
+                return '<button type="button" data-cat="' + esc(cat) + '" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ' + cls + '">' +
+                    '<span>' + esc(cat) + '</span>' +
+                    '<span class="text-[10px] px-1.5 py-0.5 rounded-full ' + (active ? 'bg-white/25' : 'bg-slate-100 text-slate-600') + '">' + cnt + '</span>' +
+                    '</button>';
+            }).join('');
+            $('category-pills').innerHTML = html;
+        }
+
+        function matchQuery(item, raw) {
+            if (!raw) return true;
+            var clean = raw.replace('#', '').replace('ist-', '').replace('ist', '');
+            var code = fmtCode(item.no).toLowerCase();
+            if (code.indexOf(raw) !== -1 || (clean && String(item.no).indexOf(clean) !== -1)) return true;
+            var blob = (item.title + ' ' + item.desc + ' ' + item.category + ' ' + item.city).toLowerCase();
+            return blob.indexOf(raw) !== -1;
+        }
+
+        // --- İLANLARI RENDER ET ---
+        function renderListings() {
+            var raw = state.search.trim().toLowerCase();
+            var list = state.listings.filter(function (item) {
+                if (item.type !== state.mode) return false;
+                if (state.category !== 'Tümü' && item.category !== state.category) return false;
+                return matchQuery(item, raw);
+            });
+
+            if (state.sort === 'newest') list.sort(function (a, b) { return b.createdAt - a.createdAt; });
+            if (state.sort === 'no_desc') list.sort(function (a, b) { return b.no - a.no; });
+            if (state.sort === 'no_asc') list.sort(function (a, b) { return a.no - b.no; });
+            if (state.sort === 'price_asc') list.sort(function (a, b) { return a.price - b.price; });
+            if (state.sort === 'price_desc') list.sort(function (a, b) { return b.price - a.price; });
+            if (state.sort === 'most_offers') {
+                list.sort(function (a, b) {
+                    var ca = state.offers.filter(function (o) { return o.listingId === a.id; }).length;
+                    var cb = state.offers.filter(function (o) { return o.listingId === b.id; }).length;
+                    return cb - ca;
+                });
+            }
+
+            // Karşı mod eşleşme kontrolü
+            var oppBanner = $('opposite-mode-banner');
+            if (raw) {
+                var oppMode = state.mode === 'BUY' ? 'SELL' : 'BUY';
+                var oppMatches = state.listings.filter(function (item) {
+                    return item.type === oppMode && matchQuery(item, raw);
+                });
+                if (oppMatches.length > 0 && list.length === 0) {
+                    oppBanner.innerHTML = '<span><strong>' + (oppMode === 'BUY' ? 'Alıcı' : 'Satıcı') + '</strong> ilanlarında ' + oppMatches.length + ' eşleşme bulundu.</span>' +
+                        '<button type="button" id="btn-switch-opp" data-opp="' + oppMode + '" class="px-3 py-1 rounded-lg bg-orange-500 text-white font-bold hover:bg-orange-600 transition">' + (oppMode === 'BUY' ? 'Alıcı' : 'Satıcı') + ' İlanlarına Geç</button>';
+                    oppBanner.classList.remove('hidden');
+                } else {
+                    oppBanner.classList.add('hidden');
+                }
+            } else {
+                oppBanner.classList.add('hidden');
+            }
+
+            $('showcase-count').textContent = list.length + ' ilan';
+            var wrap = $('listings-container');
+
+            if (list.length === 0) {
+                wrap.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">' +
+                    '<div class="text-base font-bold text-slate-800">Sonuç bulunamadı</div>' +
+                    '<p class="text-xs text-slate-500 mt-1 mb-4">Arama veya kategori filtrelerini değiştirerek tekrar deneyin.</p>' +
+                    '<button type="button" id="btn-reset-filters" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">Filtreleri Temizle</button>' +
+                    '</div>';
                 return;
             }
 
-            listings.unshift({
-                id: Date.now().toString(),
-                type: currentMode,
-                title: title,
-                category: category,
-                price: price,
-                city: city,
-                offers: 0,
-                desc: desc
+            var isBuy = state.mode === 'BUY';
+            var priceLabel = isBuy ? 'Maks. Bütçe' : 'Satış Fiyatı';
+            var priceBox = isBuy ? 'bg-blue-50 border-blue-200 text-blue-950' : 'bg-violet-50 border-violet-200 text-violet-950';
+            var ctaCls = isBuy ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-violet-700 hover:bg-violet-800 text-white';
+
+            wrap.innerHTML = list.map(function (item) {
+                var st = CAT_STYLE[item.category] || CAT_STYLE['Telefon'];
+                var imgs = Array.isArray(item.images) ? item.images : [];
+                var cover = imgs[0] || null;
+                var offersCount = state.offers.filter(function (o) { return o.listingId === item.id; }).length;
+                var code = fmtCode(item.no);
+
+                if (state.view === 'list') {
+                    var thumb = cover
+                        ? '<div class="relative w-full sm:w-32 h-36 sm:h-24 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0">' +
+                          '<img src="' + cover + '" alt="' + esc(item.title) + '" class="w-full h-full object-cover">' +
+                          (imgs.length > 1 ? '<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-slate-900/80 text-white text-[10px] font-bold">' + imgs.length + ' fotoğraf</span>' : '') +
+                          '</div>'
+                        : '<div class="w-full sm:w-32 h-24 rounded-xl border border-slate-200 shrink-0 flex items-center justify-center ' + st.box + '">' + st.icon + '</div>';
+
+                    return '<article class="bg-white rounded-2xl border border-slate-200 border-l-4 ' + st.border.split(' ')[0] + ' shadow-sm hover:shadow-md transition p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">' +
+                        '<div class="flex flex-col sm:flex-row sm:items-center gap-3.5 min-w-0 flex-1 cursor-pointer" data-open-detail="' + item.id + '">' +
+                        thumb +
+                        '<div class="min-w-0 flex-1 space-y-1.5">' +
+                        '<div class="flex flex-wrap items-center gap-2">' +
+                        '<button type="button" data-copy="' + code + '" class="inline-flex items-center gap-1 text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">' + code + ' ' + SVG.copy + '</button>' +
+                        '<span class="text-[11px] font-bold px-2 py-0.5 rounded border ' + st.badge + '">' + esc(item.category) + '</span>' +
+                        '<span class="inline-flex items-center gap-1 text-xs text-slate-500">' + SVG.pin + ' ' + esc(item.city) + '</span>' +
+                        '<span class="text-[11px] text-slate-400">' + esc(item.date) + '</span>' +
+                        '</div>' +
+                        '<h3 class="font-extrabold text-slate-900 text-base truncate">' + esc(item.title) + '</h3>' +
+                        '<p class="text-xs text-slate-500 truncate">' + esc(item.desc) + '</p>' +
+                        '</div></div>' +
+                        '<div class="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">' +
+                        '<div class="border rounded-xl px-3.5 py-1.5 ' + priceBox + '">' +
+                        '<div class="text-[10px] font-bold uppercase opacity-75">' + priceLabel + '</div>' +
+                        '<div class="text-base font-black whitespace-nowrap">' + fmtTL(item.price) + '</div>' +
+                        '</div>' +
+                        '<span class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-2 rounded-xl whitespace-nowrap">' + offersCount + ' teklif</span>' +
+                        '<button type="button" data-open-detail="' + item.id + '" class="px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition whitespace-nowrap ' + ctaCls + '">İncele / Teklif Ver</button>' +
+                        '</div></article>';
+                } else {
+                    var cardImg = cover
+                        ? '<div class="relative w-full h-44 bg-slate-100 border-b border-slate-200 overflow-hidden">' +
+                          '<img src="' + cover + '" alt="' + esc(item.title) + '" class="w-full h-full object-cover">' +
+                          (imgs.length > 1 ? '<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold">' + imgs.length + ' fotoğraf</span>' : '') +
+                          '</div>'
+                        : '<div class="w-full h-32 border-b border-slate-100 flex items-center justify-center ' + st.box + '">' + st.icon + '</div>';
+
+                    return '<article class="bg-white rounded-2xl border border-slate-200 border-t-4 ' + st.border.split(' ')[1] + ' shadow-sm hover:shadow-lg transition flex flex-col justify-between overflow-hidden">' +
+                        '<div class="cursor-pointer" data-open-detail="' + item.id + '">' + cardImg +
+                        '<div class="p-5 space-y-2.5">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ' + st.badge + '">' + esc(item.category) + '</span>' +
+                        '<button type="button" data-copy="' + code + '" class="inline-flex items-center gap-1 text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200">' + code + ' ' + SVG.copy + '</button>' +
+                        '</div>' +
+                        '<h3 class="font-extrabold text-slate-900 text-base leading-snug line-clamp-2 min-h-[44px]">' + esc(item.title) + '</h3>' +
+                        '<div class="flex items-center justify-between text-xs text-slate-500">' +
+                        '<span class="inline-flex items-center gap-1">' + SVG.pin + ' ' + esc(item.city) + '</span>' +
+                        '<span>' + esc(item.date) + '</span>' +
+                        '</div>' +
+                        '<div class="border rounded-xl px-3.5 py-2 flex items-center justify-between ' + priceBox + '">' +
+                        '<span class="text-[10px] font-bold uppercase opacity-75">' + priceLabel + '</span>' +
+                        '<span class="text-lg font-black">' + fmtTL(item.price) + '</span>' +
+                        '</div></div></div>' +
+                        '<div class="bg-slate-50 px-5 py-3 border-t border-slate-100 flex items-center justify-between gap-2">' +
+                        '<span class="text-xs font-bold text-slate-600">' + offersCount + ' teklif</span>' +
+                        '<button type="button" data-open-detail="' + item.id + '" class="px-4 py-1.5 rounded-xl text-xs font-bold shadow-sm transition ' + ctaCls + '">İncele / Teklif Ver</button>' +
+                        '</div></article>';
+                }
+            }).join('');
+        }
+
+        // --- ÜYELİK ---
+        function updateAuthUI() {
+            var loggedIn = !!state.currentUser;
+            $('btn-auth-open').classList.toggle('hidden', loggedIn);
+            $('user-menu-wrap').classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                $('user-avatar').textContent = (state.currentUser.name || 'K').charAt(0).toUpperCase();
+                $('user-name-short').textContent = state.currentUser.name;
+                $('dd-name').textContent = state.currentUser.name;
+                $('dd-email').textContent = state.currentUser.email;
+            }
+            updateBadges();
+        }
+
+        function requireAuth(action) {
+            if (state.currentUser) return true;
+            state.pendingAction = action;
+            $('auth-gate-note').classList.remove('hidden');
+            $('auth-error').classList.add('hidden');
+            switchAuthTab('login');
+            openModal('modal-auth');
+            return false;
+        }
+
+        function switchAuthTab(tab) {
+            var isLogin = tab === 'login';
+            $('form-login').classList.toggle('hidden', !isLogin);
+            $('form-register').classList.toggle('hidden', isLogin);
+            $('tab-login').className = isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            $('tab-register').className = !isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            $('auth-error').classList.add('hidden');
+        }
+
+        function runPendingAction() {
+            var act = state.pendingAction;
+            state.pendingAction = null;
+            if (!act) return;
+            if (act.type === 'create') openCreateModal();
+            if (act.type === 'inbox') openInboxModal('messages');
+            if (act.type === 'detail' && act.id) openDetailModal(act.id);
+        }
+
+        // --- İLAN VER & GÖRSEL SIKIŞTIRMA ---
+        function openCreateModal() {
+            var isBuy = state.mode === 'BUY';
+            $('create-title').textContent = isBuy ? 'Yeni Alıcı İlanı' : 'Yeni Satıcı İlanı';
+            $('c-price-label').textContent = isBuy ? 'Maksimum Bütçe (TL)' : 'Satış Fiyatı (TL)';
+            $('c-submit-btn').className = 'px-6 py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition ' + (isBuy ? 'bg-blue-700 hover:bg-blue-800' : 'bg-violet-700 hover:bg-violet-800');
+            $('create-error').classList.add('hidden');
+            state.draftImages = [];
+            $('c-img-input').value = '';
+            renderDraftImages();
+            openModal('modal-create');
+        }
+
+        function compressImage(file) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = function () {
+                    var img = new Image();
+                    img.onerror = reject;
+                    img.onload = function () {
+                        var max = 900;
+                        var w = img.width, h = img.height;
+                        if (w > max || h > max) {
+                            var r = Math.min(max / w, max / h);
+                            w = Math.round(w * r);
+                            h = Math.round(h * r);
+                        }
+                        var canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderDraftImages() {
+            $('c-img-count').textContent = state.draftImages.length + ' / 6';
+            $('c-img-preview').innerHTML = state.draftImages.map(function (src, i) {
+                return '<div class="relative rounded-xl overflow-hidden border ' + (i === 0 ? 'border-blue-600 ring-2 ring-blue-200' : 'border-slate-200') + ' bg-white">' +
+                    '<div class="relative h-24 bg-slate-100">' +
+                    '<img src="' + src + '" alt="Görsel" class="w-full h-full object-cover">' +
+                    (i === 0 ? '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-blue-700 text-white text-[10px] font-extrabold">Kapak (1.)</span>' : '') +
+                    '</div>' +
+                    '<div class="p-1.5 flex items-center justify-between gap-1 bg-white">' +
+                    '<div class="flex gap-1">' +
+                    '<button type="button" data-img-move="' + i + '" data-dir="-1" ' + (i === 0 ? 'disabled' : '') + ' class="px-2 py-0.5 rounded border text-xs font-bold disabled:opacity-30">←</button>' +
+                    '<button type="button" data-img-move="' + i + '" data-dir="1" ' + (i === state.draftImages.length - 1 ? 'disabled' : '') + ' class="px-2 py-0.5 rounded border text-xs font-bold disabled:opacity-30">→</button>' +
+                    '</div>' +
+                    '<button type="button" data-img-del="' + i + '" class="px-2 py-0.5 rounded border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50">Sil</button>' +
+                    '</div></div>';
+            }).join('');
+        }
+
+        // --- İLAN DETAY ---
+        function openDetailModal(id) {
+            var item = state.listings.find(function (l) { return l.id === id; });
+            if (!item) return;
+            state.activeListingId = id;
+            var isBuy = item.type === 'BUY';
+            $('d-copy-no').textContent = fmtCode(item.no);
+            $('d-type-badge').textContent = isBuy ? 'Alıcı İlanı' : 'Satıcı İlanı';
+            $('d-type-badge').className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg ' + (isBuy ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700');
+            $('d-cat-badge').textContent = item.category;
+            $('d-title').textContent = item.title;
+            $('d-city').textContent = item.city;
+            $('d-owner').textContent = item.ownerName;
+            $('d-date').textContent = item.date;
+            $('d-price-label').textContent = isBuy ? 'Maks. Bütçe' : 'Satış Fiyatı';
+            $('d-price').textContent = fmtTL(item.price);
+            $('d-price-box').className = 'border rounded-2xl px-4 py-3 sm:text-right shrink-0 ' + (isBuy ? 'bg-blue-50 border-blue-200' : 'bg-violet-50 border-violet-200');
+            $('o-submit-btn').className = 'px-5 py-2 rounded-xl font-bold text-xs text-white shadow-sm transition ' + (isBuy ? 'bg-blue-700 hover:bg-blue-800' : 'bg-violet-700 hover:bg-violet-800');
+            $('d-desc').textContent = item.desc;
+
+            var imgs = Array.isArray(item.images) ? item.images : [];
+            if (imgs.length > 0) {
+                $('d-gallery').classList.remove('hidden');
+                $('d-main-img').src = imgs[0];
+                $('d-img-counter').textContent = '1 / ' + imgs.length;
+                $('d-thumbs').innerHTML = imgs.map(function (src, i) {
+                    return '<button type="button" data-gal-idx="' + i + '" class="w-16 h-12 rounded-xl overflow-hidden shrink-0 border-2 ' + (i === 0 ? 'border-blue-600' : 'border-slate-200 opacity-75') + '">' +
+                        '<img src="' + src + '" class="w-full h-full object-cover" alt=""></button>';
+                }).join('');
+            } else {
+                $('d-gallery').classList.add('hidden');
+            }
+            openModal('modal-detail');
+        }
+
+        // --- MESAJ & TEKLİF MERKEZİ ---
+        function buildThreadId(listingId, u1, u2) {
+            return listingId + '__' + [u1, u2].sort().join('_');
+        }
+
+        function pushMessage(item, recipientId, recipientName, text) {
+            var uid = state.currentUser.id;
+            var tId = buildThreadId(item.id, uid, recipientId);
+            state.messages.push({
+                id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+                threadId: tId,
+                listingId: item.id,
+                listingNo: item.no,
+                listingTitle: item.title,
+                senderId: uid,
+                senderName: state.currentUser.name,
+                recipientId: recipientId,
+                recipientName: recipientName,
+                text: text,
+                date: 'Az önce',
+                createdAt: Date.now(),
+                readBy: [uid]
+            });
+            lsSet(KEYS.MESSAGES, state.messages);
+            updateBadges();
+            return tId;
+        }
+
+        function updateBadges() {
+            var uid = state.currentUser ? state.currentUser.id : null;
+            var unreadMsg = 0;
+            var pendingOff = 0;
+            if (uid) {
+                unreadMsg = state.messages.filter(function (m) {
+                    return m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1;
+                }).length;
+                pendingOff = state.offers.filter(function (o) {
+                    return o.recipientId === uid && o.status === 'pending';
+                }).length;
+            }
+            var total = unreadMsg + pendingOff;
+            $('header-unread-badge').textContent = total;
+            $('header-unread-badge').classList.toggle('hidden', total === 0);
+            $('dd-unread-badge').textContent = total;
+            $('dd-unread-badge').classList.toggle('hidden', total === 0);
+            $('badge-tab-msg').textContent = unreadMsg;
+            $('badge-tab-msg').classList.toggle('hidden', unreadMsg === 0);
+            $('badge-tab-off').textContent = pendingOff;
+            $('badge-tab-off').classList.toggle('hidden', pendingOff === 0);
+        }
+
+        function openInboxModal(tab) {
+            if (!requireAuth({ type: 'inbox' })) return;
+            state.inboxTab = tab === 'offers' ? 'offers' : 'messages';
+            state.counterFormOpen = false;
+            $('inbox-user-label').textContent = state.currentUser.name;
+            switchInboxTab(state.inboxTab);
+            openModal('modal-inbox');
+        }
+
+        function switchInboxTab(tab) {
+            state.inboxTab = tab === 'offers' ? 'offers' : 'messages';
+            var isMsg = state.inboxTab === 'messages';
+            $('inbox-tab-messages').className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ' + (isMsg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            $('inbox-tab-offers').className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ' + (!isMsg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            if (isMsg) renderInboxMessages();
+            else renderInboxOffers();
+        }
+
+        function getUserThreads() {
+            var uid = state.currentUser.id;
+            var map = {};
+            state.messages.forEach(function (m) {
+                if (m.senderId !== uid && m.recipientId !== uid) return;
+                var otherName = m.senderId === uid ? m.recipientName : m.senderName;
+                var otherId = m.senderId === uid ? m.recipientId : m.senderId;
+                var unread = m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1 ? 1 : 0;
+                if (!map[m.threadId]) {
+                    map[m.threadId] = { threadId: m.threadId, listingId: m.listingId, listingNo: m.listingNo, listingTitle: m.listingTitle, otherId: otherId, otherName: otherName, last: m, unread: unread };
+                } else {
+                    if (m.createdAt >= map[m.threadId].last.createdAt) map[m.threadId].last = m;
+                    map[m.threadId].unread += unread;
+                }
+            });
+            return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.last.createdAt - a.last.createdAt; });
+        }
+
+        function renderInboxMessages() {
+            var left = $('inbox-left-list');
+            var threads = getUserThreads();
+            if (threads.length === 0) {
+                left.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Henüz mesajınız yok.</div>';
+                $('inbox-right-header').innerHTML = '<div class="text-xs font-bold text-slate-500">Konuşma yok</div>';
+                $('inbox-right-body').innerHTML = '';
+                $('inbox-reply-form').classList.add('hidden');
+                return;
+            }
+            if (!state.activeThreadId || !threads.some(function (t) { return t.threadId === state.activeThreadId; })) {
+                state.activeThreadId = threads[0].threadId;
+            }
+            left.innerHTML = threads.map(function (t) {
+                var active = t.threadId === state.activeThreadId;
+                return '<button type="button" data-thread-id="' + esc(t.threadId) + '" class="w-full text-left px-4 py-3.5 transition flex items-start justify-between gap-2 ' + (active ? 'bg-orange-50/80 border-l-4 border-l-orange-500' : 'hover:bg-white') + '">' +
+                    '<div class="min-w-0 flex-1">' +
+                    '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-900 truncate">' + esc(t.otherName) + '</span><span class="text-[10px] text-slate-400 shrink-0">' + esc(t.last.date) + '</span></div>' +
+                    '<div class="text-[10px] font-mono font-bold text-blue-700 truncate mt-0.5">' + fmtCode(t.listingNo) + ' • ' + esc(t.listingTitle) + '</div>' +
+                    '<div class="text-xs text-slate-600 truncate mt-0.5">' + esc(t.last.text) + '</div>' +
+                    '</div>' +
+                    (t.unread > 0 ? '<span class="px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black shrink-0">' + t.unread + '</span>' : '') +
+                    '</button>';
+            }).join('');
+
+            var uid = state.currentUser.id;
+            var changed = false;
+            state.messages.forEach(function (m) {
+                if (m.threadId === state.activeThreadId && m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1) {
+                    m.readBy = (m.readBy || []).concat(uid);
+                    changed = true;
+                }
+            });
+            if (changed) { lsSet(KEYS.MESSAGES, state.messages); updateBadges(); }
+
+            var tMsgs = state.messages.filter(function (m) { return m.threadId === state.activeThreadId; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
+            var cur = threads.find(function (t) { return t.threadId === state.activeThreadId; });
+            $('inbox-right-header').innerHTML = '<div class="text-sm font-black text-slate-900">' + esc(cur.otherName) + '</div>' +
+                '<div class="text-[11px] text-slate-500 truncate">' + fmtCode(cur.listingNo) + ' • ' + esc(cur.listingTitle) + '</div>';
+            var body = $('inbox-right-body');
+            body.innerHTML = tMsgs.map(function (m) {
+                var mine = m.senderId === uid;
+                return '<div class="flex ' + (mine ? 'justify-end' : 'justify-start') + '">' +
+                    '<div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ' + (mine ? 'bg-blue-700 text-white rounded-br-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-sm') + '">' +
+                    '<div class="text-[10px] opacity-75 font-semibold mb-0.5">' + esc(mine ? 'Siz' : m.senderName) + ' • ' + esc(m.date) + '</div>' +
+                    '<div class="leading-relaxed">' + esc(m.text) + '</div>' +
+                    '</div></div>';
+            }).join('');
+            body.scrollTop = body.scrollHeight;
+            $('inbox-reply-form').classList.remove('hidden');
+        }
+
+        function renderInboxOffers() {
+            $('inbox-reply-form').classList.add('hidden');
+            var uid = state.currentUser.id;
+            var list = state.offers.filter(function (o) {
+                return o.recipientId === uid || o.senderId === uid;
+            }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+            var left = $('inbox-left-list');
+            if (list.length === 0) {
+                left.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Henüz teklif yok.</div>';
+                $('inbox-right-header').innerHTML = '<div class="text-xs font-bold text-slate-500">Teklif yok</div>';
+                $('inbox-right-body').innerHTML = '';
+                return;
+            }
+            if (!state.activeOfferId || !list.some(function (o) { return o.id === state.activeOfferId; })) {
+                state.activeOfferId = list[0].id;
+            }
+
+            var statusMeta = {
+                pending: { label: 'Bekliyor', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+                accepted: { label: 'Kabul Edildi', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+                rejected: { label: 'Reddedildi', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+                countered: { label: 'Karşı Teklif', cls: 'bg-orange-50 text-orange-700 border-orange-200' }
+            };
+
+            left.innerHTML = list.map(function (o) {
+                var active = o.id === state.activeOfferId;
+                var sm = statusMeta[o.status] || statusMeta.pending;
+                var incoming = o.recipientId === uid;
+                return '<button type="button" data-offer-id="' + esc(o.id) + '" class="w-full text-left px-4 py-3.5 transition ' + (active ? 'bg-orange-50/80 border-l-4 border-l-orange-500' : 'hover:bg-white') + '">' +
+                    '<div class="flex items-center justify-between gap-2 mb-1">' +
+                    '<span class="text-[10px] font-mono font-black text-slate-700">' + fmtCode(o.listingNo) + '</span>' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + sm.cls + '">' + sm.label + '</span>' +
+                    '</div>' +
+                    '<div class="text-xs font-extrabold text-slate-900 truncate">' + esc(o.listingTitle) + '</div>' +
+                    '<div class="flex items-center justify-between mt-1 text-[11px] text-slate-500">' +
+                    '<span>' + (incoming ? esc(o.senderName) : 'Siz → ' + esc(o.recipientName)) + '</span>' +
+                    '<span class="font-black text-slate-900">' + fmtTL(o.price) + '</span>' +
+                    '</div></button>';
+            }).join('');
+
+            var sel = list.find(function (o) { return o.id === state.activeOfferId; });
+            var sm2 = statusMeta[sel.status] || statusMeta.pending;
+            var isIncomingPending = sel.recipientId === uid && sel.status === 'pending';
+
+            $('inbox-right-header').innerHTML = '<div class="flex items-center justify-between gap-2">' +
+                '<div><div class="text-[10px] font-mono font-black text-slate-500">' + fmtCode(sel.listingNo) + '</div><div class="text-sm font-black text-slate-900">' + esc(sel.listingTitle) + '</div></div>' +
+                '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 ' + sm2.cls + '">' + sm2.label + '</span>' +
+                '</div>';
+
+            var actionsHtml = '';
+            if (isIncomingPending) {
+                var counterForm = state.counterFormOpen
+                    ? '<form id="form-counter-offer" class="mt-3 p-3.5 rounded-2xl bg-orange-50 border border-orange-200 space-y-2.5">' +
+                      '<div class="text-xs font-extrabold text-orange-900">Karşı Teklifiniz</div>' +
+                      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                      '<input id="counter-price" type="number" min="1" required placeholder="Yeni tutar (TL)" class="px-3 py-2 bg-white border border-orange-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">' +
+                      '<input id="counter-note" type="text" required placeholder="Notunuz..." class="sm:col-span-2 px-3 py-2 bg-white border border-orange-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-orange-400">' +
+                      '</div>' +
+                      '<div class="flex justify-end gap-2">' +
+                      '<button type="button" id="btn-cancel-counter" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-600">Vazgeç</button>' +
+                      '<button type="submit" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-orange-500 hover:bg-orange-600 text-white">Gönder</button>' +
+                      '</div></form>'
+                    : '';
+
+                actionsHtml = '<div class="pt-3 border-t border-slate-200">' +
+                    '<div class="flex flex-wrap gap-2">' +
+                    '<button type="button" data-decide="accept" class="flex-1 min-w-[100px] py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">Kabul Et</button>' +
+                    '<button type="button" data-decide="reject" class="flex-1 min-w-[100px] py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition">Reddet</button>' +
+                    '<button type="button" data-decide="counter" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 transition">Karşı Teklif Ver</button>' +
+                    '</div>' + counterForm + '</div>';
+            }
+
+            $('inbox-right-body').innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">' +
+                '<div class="flex items-center justify-between gap-3">' +
+                '<div><div class="text-[11px] font-bold text-slate-400 uppercase">Teklif Veren</div><div class="text-sm font-black text-slate-900">' + esc(sel.senderName) + '</div><div class="text-[11px] text-slate-500">' + esc(sel.date) + '</div></div>' +
+                '<div class="text-right"><div class="text-[10px] font-bold text-slate-400 uppercase">Teklif Tutarı</div><div class="text-2xl font-black text-slate-900">' + fmtTL(sel.price) + '</div></div>' +
+                '</div>' +
+                '<div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">' + esc(sel.note) + '</div>' +
+                actionsHtml +
+                '</div>';
+        }
+
+        function handleOfferDecision(decision, counterPrice, counterNote) {
+            var o = state.offers.find(function (x) { return x.id === state.activeOfferId; });
+            if (!o || !state.currentUser) return;
+            var item = { id: o.listingId, no: o.listingNo, title: o.listingTitle };
+            var msgText = '';
+            if (decision === 'accept') {
+                o.status = 'accepted';
+                msgText = fmtCode(o.listingNo) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif KABUL EDİLDİ.';
+                showToast('Teklif kabul edildi.');
+            } else if (decision === 'reject') {
+                o.status = 'rejected';
+                msgText = fmtCode(o.listingNo) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif reddedildi.';
+                showToast('Teklif reddedildi.');
+            } else if (decision === 'counter') {
+                o.status = 'countered';
+                msgText = fmtCode(o.listingNo) + ' için karşı teklif: ' + fmtTL(counterPrice) + ' — ' + counterNote;
+                showToast('Karşı teklif gönderildi.');
+            }
+            lsSet(KEYS.OFFERS, state.offers);
+            pushMessage(item, o.senderId, o.senderName, msgText);
+            state.counterFormOpen = false;
+            renderInboxOffers();
+        }
+
+        // --- OLAY DİNLEYİCİLERİ ---
+        function bindEvents() {
+            $('btn-logo').addEventListener('click', function () {
+                state.category = 'Tümü';
+                setSearch('');
+                renderCategoryPills();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            $('btn-mode-buy').addEventListener('click', function () { setMode('BUY'); });
+            $('btn-mode-sell').addEventListener('click', function () { setMode('SELL'); });
+            $('footer-buy').addEventListener('click', function () { setMode('BUY'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            $('footer-sell').addEventListener('click', function () { setMode('SELL'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+            $('footer-post').addEventListener('click', function () { if (requireAuth({ type: 'create' })) openCreateModal(); });
+
+            $('btn-view-list').addEventListener('click', function () { setView('list'); });
+            $('btn-view-grid').addEventListener('click', function () { setView('grid'); });
+            $('sort-select').addEventListener('change', function (e) { state.sort = e.target.value; renderListings(); });
+
+            $('search-desktop').addEventListener('input', function (e) { setSearch(e.target.value); });
+            $('search-mobile').addEventListener('input', function (e) { setSearch(e.target.value); });
+            $('clear-search-desktop').addEventListener('click', function () { setSearch(''); });
+            $('clear-search-mobile').addEventListener('click', function () { setSearch(''); });
+
+            $('btn-header-messages').addEventListener('click', function () { openInboxModal('messages'); });
+            $('btn-auth-open').addEventListener('click', function () {
+                $('auth-gate-note').classList.add('hidden');
+                switchAuthTab('login');
+                openModal('modal-auth');
+            });
+            $('btn-user-menu').addEventListener('click', function () { $('user-dropdown').classList.toggle('hidden'); });
+            $('dd-open-messages').addEventListener('click', function () { $('user-dropdown').classList.add('hidden'); openInboxModal('messages'); });
+            $('dd-logout').addEventListener('click', function () {
+                state.currentUser = null;
+                lsSet(KEYS.SESSION, null);
+                $('user-dropdown').classList.add('hidden');
+                closeModal('modal-inbox');
+                updateAuthUI();
+                showToast('Çıkış yapıldı');
             });
 
-            closeModal();
-            renderListings();
-            alert('İlanınız başarıyla eklendi!');
+            $('btn-header-post').addEventListener('click', function () { if (requireAuth({ type: 'create' })) openCreateModal(); });
+            $('btn-hero-post').addEventListener('click', function () { if (requireAuth({ type: 'create' })) openCreateModal(); });
+
+            document.addEventListener('click', function (e) {
+                var closeBtn = e.target.closest('[data-close]');
+                if (closeBtn) closeModal(closeBtn.getAttribute('data-close'));
+
+                var catBtn = e.target.closest('[data-cat]');
+                if (catBtn) { state.category = catBtn.getAttribute('data-cat'); renderCategoryPills(); renderListings(); }
+
+                var copyBtn = e.target.closest('[data-copy]');
+                if (copyBtn) { e.stopPropagation(); copyText(copyBtn.getAttribute('data-copy')); return; }
+
+                var oppBtn = e.target.closest('#btn-switch-opp');
+                if (oppBtn) setMode(oppBtn.getAttribute('data-opp'));
+
+                if (e.target.closest('#btn-reset-filters')) { state.category = 'Tümü'; setSearch(''); renderCategoryPills(); }
+
+                var detailBtn = e.target.closest('[data-open-detail]');
+                if (detailBtn) openDetailModal(detailBtn.getAttribute('data-open-detail'));
+
+                var galBtn = e.target.closest('[data-gal-idx]');
+                if (galBtn) {
+                    var item = state.listings.find(function (l) { return l.id === state.activeListingId; });
+                    var idx = parseInt(galBtn.getAttribute('data-gal-idx'), 10);
+                    if (item && item.images && item.images[idx]) {
+                        $('d-main-img').src = item.images[idx];
+                        $('d-img-counter').textContent = (idx + 1) + ' / ' + item.images.length;
+                    }
+                }
+
+                var moveBtn = e.target.closest('[data-img-move]');
+                if (moveBtn) {
+                    var i = parseInt(moveBtn.getAttribute('data-img-move'), 10);
+                    var dir = parseInt(moveBtn.getAttribute('data-dir'), 10);
+                    var target = i + dir;
+                    if (target >= 0 && target < state.draftImages.length) {
+                        var tmp = state.draftImages[i];
+                        state.draftImages[i] = state.draftImages[target];
+                        state.draftImages[target] = tmp;
+                        renderDraftImages();
+                    }
+                }
+
+                var delBtn = e.target.closest('[data-img-del]');
+                if (delBtn) {
+                    var di = parseInt(delBtn.getAttribute('data-img-del'), 10);
+                    state.draftImages.splice(di, 1);
+                    renderDraftImages();
+                }
+
+                var wrap = $('user-menu-wrap');
+                if (wrap && !wrap.contains(e.target)) $('user-dropdown').classList.add('hidden');
+            });
+
+            // Auth
+            $('tab-login').addEventListener('click', function () { switchAuthTab('login'); });
+            $('tab-register').addEventListener('click', function () { switchAuthTab('register'); });
+            $('btn-fill-demo').addEventListener('click', function () {
+                $('login-email').value = 'demo@isteriz.com';
+                $('login-password').value = '123456';
+            });
+            $('form-login').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var email = $('login-email').value.trim().toLowerCase();
+                var pass = $('login-password').value;
+                var found = state.users.find(function (u) { return u.email.toLowerCase() === email && u.password === pass; });
+                if (!found) {
+                    $('auth-error').textContent = 'E-posta veya şifre hatalı.';
+                    $('auth-error').classList.remove('hidden');
+                    return;
+                }
+                state.currentUser = found;
+                lsSet(KEYS.SESSION, found);
+                updateAuthUI();
+                closeModal('modal-auth');
+                showToast('Hoş geldiniz, ' + found.name);
+                runPendingAction();
+            });
+            $('form-register').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var email = $('reg-email').value.trim().toLowerCase();
+                if (state.users.some(function (u) { return u.email.toLowerCase() === email; })) {
+                    $('auth-error').textContent = 'Bu e-posta zaten kayıtlı.';
+                    $('auth-error').classList.remove('hidden');
+                    return;
+                }
+                var nu = { id: 'u-' + Date.now(), name: $('reg-name').value.trim(), email: email, city: $('reg-city').value, password: $('reg-password').value };
+                state.users.push(nu);
+                lsSet(KEYS.USERS, state.users);
+                state.currentUser = nu;
+                lsSet(KEYS.SESSION, nu);
+                updateAuthUI();
+                closeModal('modal-auth');
+                showToast('Hoş geldiniz, ' + nu.name);
+                runPendingAction();
+            });
+
+            // İlan Ver & Görseller
+            $('c-img-input').addEventListener('change', function (e) {
+                var files = Array.prototype.slice.call(e.target.files || []);
+                var remaining = 6 - state.draftImages.length;
+                if (remaining <= 0) { showToast('En fazla 6 fotoğraf ekleyebilirsiniz.', true); return; }
+                Promise.all(files.slice(0, remaining).map(compressImage)).then(function (urls) {
+                    state.draftImages = state.draftImages.concat(urls);
+                    renderDraftImages();
+                }).catch(function () {
+                    showToast('Görsel yüklenirken bir hata oluştu.', true);
+                });
+                e.target.value = '';
+            });
+
+            $('form-create').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAuth({ type: 'create' })) return;
+                var title = $('c-title').value.trim();
+                var price = parseFloat($('c-price').value);
+                if (title.length < 5 || !price || price <= 0) {
+                    $('create-error').textContent = 'Lütfen geçerli başlık ve tutar girin.';
+                    $('create-error').classList.remove('hidden');
+                    return;
+                }
+                var maxNo = state.listings.reduce(function (m, x) { return Math.max(m, Number(x.no) || 1000); }, 1000);
+                var newNo = maxNo + 1;
+                var nl = {
+                    id: 'lst-' + newNo,
+                    no: newNo,
+                    type: state.mode,
+                    title: title,
+                    category: $('c-category').value,
+                    city: $('c-city').value,
+                    price: price,
+                    ownerId: state.currentUser.id,
+                    ownerName: state.currentUser.name,
+                    date: 'Az önce',
+                    createdAt: Date.now(),
+                    desc: $('c-desc').value.trim(),
+                    images: state.draftImages.slice()
+                };
+                state.listings.unshift(nl);
+                if (!lsSet(KEYS.LISTINGS, state.listings)) {
+                    state.listings.shift();
+                    showToast('Depolama alanı dolu. Daha az görsel deneyin.', true);
+                    return;
+                }
+                state.category = 'Tümü';
+                e.target.reset();
+                closeModal('modal-create');
+                renderCategoryPills();
+                renderListings();
+                showToast('İlan yayınlandı: ' + fmtCode(newNo));
+            });
+
+            // Detay içi Kopyala / Teklif / Mesaj
+            $('d-copy-no').addEventListener('click', function () {
+                copyText($('d-copy-no').textContent);
+            });
+
+            $('form-offer').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAuth({ type: 'detail', id: state.activeListingId })) return;
+                var item = state.listings.find(function (l) { return l.id === state.activeListingId; });
+                if (!item) return;
+                var price = parseFloat($('o-price').value);
+                var note = $('o-note').value.trim();
+                if (!price || price <= 0 || !note) return;
+
+                state.offers.unshift({
+                    id: 'of-' + Date.now(),
+                    listingId: item.id,
+                    listingNo: item.no,
+                    listingTitle: item.title,
+                    senderId: state.currentUser.id,
+                    senderName: state.currentUser.name,
+                    recipientId: item.ownerId,
+                    recipientName: item.ownerName,
+                    price: price,
+                    note: note,
+                    status: 'pending',
+                    date: 'Az önce',
+                    createdAt: Date.now()
+                });
+                lsSet(KEYS.OFFERS, state.offers);
+                pushMessage(item, item.ownerId, item.ownerName, 'Teklif (' + fmtTL(price) + '): ' + note);
+                e.target.reset();
+                renderListings();
+                showToast('Teklifiniz gönderildi.');
+            });
+
+            $('form-direct-msg').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!requireAuth({ type: 'detail', id: state.activeListingId })) return;
+                var item = state.listings.find(function (l) { return l.id === state.activeListingId; });
+                if (!item) return;
+                var txt = $('dm-text').value.trim();
+                if (!txt) return;
+                state.activeThreadId = pushMessage(item, item.ownerId, item.ownerName, txt);
+                e.target.reset();
+                closeModal('modal-detail');
+                openInboxModal('messages');
+                showToast('Mesajınız gönderildi.');
+            });
+
+            // Mesajlar & Teklifler Merkezi
+            $('inbox-tab-messages').addEventListener('click', function () { switchInboxTab('messages'); });
+            $('inbox-tab-offers').addEventListener('click', function () { switchInboxTab('offers'); });
+
+            $('inbox-left-list').addEventListener('click', function (e) {
+                var tBtn = e.target.closest('[data-thread-id]');
+                if (tBtn) { state.activeThreadId = tBtn.getAttribute('data-thread-id'); renderInboxMessages(); return; }
+                var oBtn = e.target.closest('[data-offer-id]');
+                if (oBtn) { state.activeOfferId = oBtn.getAttribute('data-offer-id'); state.counterFormOpen = false; renderInboxOffers(); }
+            });
+
+            $('inbox-reply-form').addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!state.currentUser || !state.activeThreadId) return;
+                var txt = $('inbox-reply-input').value.trim();
+                if (!txt) return;
+                var sample = state.messages.find(function (m) { return m.threadId === state.activeThreadId; });
+                if (!sample) return;
+                var otherId = sample.senderId === state.currentUser.id ? sample.recipientId : sample.senderId;
+                var otherName = sample.senderId === state.currentUser.id ? sample.recipientName : sample.senderName;
+                pushMessage({ id: sample.listingId, no: sample.listingNo, title: sample.listingTitle }, otherId, otherName, txt);
+                $('inbox-reply-input').value = '';
+                renderInboxMessages();
+            });
+
+            $('inbox-right-body').addEventListener('click', function (e) {
+                var dBtn = e.target.closest('[data-decide]');
+                if (dBtn) {
+                    var dec = dBtn.getAttribute('data-decide');
+                    if (dec === 'counter') { state.counterFormOpen = !state.counterFormOpen; renderInboxOffers(); }
+                    else handleOfferDecision(dec);
+                }
+                if (e.target.closest('#btn-cancel-counter')) { state.counterFormOpen = false; renderInboxOffers(); }
+            });
+
+            $('inbox-right-body').addEventListener('submit', function (e) {
+                if (e.target.id === 'form-counter-offer') {
+                    e.preventDefault();
+                    var p = parseFloat($('counter-price').value);
+                    var n = $('counter-note').value.trim();
+                    if (!p || p <= 0 || !n) return;
+                    handleOfferDecision('counter', p, n);
+                }
+            });
         }
+
+        // --- BAŞLAT ---
+        document.addEventListener('DOMContentLoaded', function () {
+            mountStaticIcons();
+            loadState();
+            updateAuthUI();
+            setMode('BUY');
+            bindEvents();
+        });
     </script>
 </body>
 </html>
