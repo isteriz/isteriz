@@ -68,7 +68,7 @@
             <div class="hidden lg:flex flex-1 max-w-md mx-2">
                 <div class="relative w-full">
                     <span class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" id="icon-search-d"></span>
-                    <input id="search-desktop" type="text" placeholder="İlan no (#IST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
+                    <input id="search-desktop" type="text" placeholder="İlan no (#AL-1001, #ST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition">
                     <button id="clear-search-desktop" type="button" aria-label="Temizle" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"></button>
                 </div>
             </div>
@@ -164,7 +164,7 @@
         <div class="lg:hidden mb-4">
             <div class="relative w-full">
                 <span class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" id="icon-search-m"></span>
-                <input id="search-mobile" type="text" placeholder="İlan no (#IST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
+                <input id="search-mobile" type="text" placeholder="İlan no (#AL-1001, #ST-1001), başlık veya kelime ara..." class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-600 transition">
                 <button id="clear-search-mobile" type="button" aria-label="Temizle" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition"></button>
             </div>
         </div>
@@ -191,6 +191,7 @@
                 <button type="button" id="footer-buy" class="hover:text-slate-800 transition">Alıcı İlanları</button>
                 <button type="button" id="footer-sell" class="hover:text-slate-800 transition">Satıcı İlanları</button>
                 <button type="button" id="footer-post" class="hover:text-slate-800 transition">İlan Ver</button>
+                <button type="button" id="footer-about" class="hover:text-slate-800 transition">Hakkımda</button>
             </div>
         </div>
     </footer>
@@ -452,10 +453,42 @@
         <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-xs sm:text-sm font-semibold"></div>
     </div>
 
-    <script>
+    <!-- MODAL 5: HAKKIMDA -->
+    <div id="modal-about" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-lg font-black text-slate-900">Hakkımda</h2>
+                <button type="button" data-close="modal-about" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-violet-700 text-white font-black text-lg flex items-center justify-center shadow-md shrink-0">AD</div>
+                    <div>
+                        <div class="text-base font-black text-slate-900">Aytekin Demirkaya</div>
+                        <div class="text-xs font-medium text-slate-500">isteriz Platformu Sahibi</div>
+                    </div>
+                </div>
+                <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    Bu web sitesi <strong>Aytekin Demirkaya</strong>'ya aittir. Görüş, öneri ve iletişim için aşağıdaki e-posta adresinden ulaşabilirsiniz.
+                </p>
+                <div class="flex items-center justify-between gap-2 bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">E-posta</div>
+                        <a href="mailto:de.aytek@gmail.com" class="text-sm font-bold text-slate-900 hover:text-blue-700 truncate block">de.aytek@gmail.com</a>
+                    </div>
+                    <button type="button" data-copy="de.aytek@gmail.com" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-blue-700 text-xs font-bold hover:bg-blue-100 transition shrink-0">Kopyala</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         'use strict';
 
-        // --- INLINE SVG İKONLAR (Harici CDN bağımlılığı yok) ---
+        // --- INLINE SVG İKONLAR ---
         var SVG = {
             search: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
             tag: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>',
@@ -475,13 +508,15 @@
             home: '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
         };
 
+        var appId = typeof __app_id !== 'undefined' ? __app_id : 'isteriz-app';
+        var db = null;
+        var auth = null;
+        var fbUser = null;
+        var unsubListings = null, unsubUsers = null, unsubMessages = null, unsubOffers = null;
+
         var KEYS = {
-            LISTINGS: 'isteriz_final_listings_v1',
-            USERS: 'isteriz_final_users_v1',
-            SESSION: 'isteriz_final_session_v1',
-            MESSAGES: 'isteriz_final_messages_v1',
-            OFFERS: 'isteriz_final_offers_v1',
-            VIEW: 'isteriz_final_view_v1'
+            SESSION: 'isteriz_final_session_v2',
+            VIEW: 'isteriz_final_view_v2'
         };
 
         var CATEGORIES = ['Tümü', 'Telefon', 'Bilgisayar', 'Vasıta', 'Oyun Konsolu', 'Ev & Yaşam'];
@@ -562,8 +597,9 @@
         function fmtTL(val) {
             return Number(val || 0).toLocaleString('tr-TR') + ' TL';
         }
-        function fmtCode(no) {
-            return '#IST-' + no;
+        function fmtCode(no, type) {
+            var prefix = type === 'SELL' ? '#ST-' : '#AL-';
+            return prefix + no;
         }
         function $(id) {
             return document.getElementById(id);
@@ -608,13 +644,94 @@
         }
 
         function loadState() {
-            state.users = lsGet(KEYS.USERS, SEED_USERS.slice());
+            state.users = SEED_USERS.slice();
             state.currentUser = lsGet(KEYS.SESSION, null);
-            state.listings = lsGet(KEYS.LISTINGS, SEED_LISTINGS.slice());
-            state.messages = lsGet(KEYS.MESSAGES, SEED_MESSAGES.slice());
-            state.offers = lsGet(KEYS.OFFERS, SEED_OFFERS.slice());
+            state.listings = SEED_LISTINGS.slice();
+            state.messages = SEED_MESSAGES.slice();
+            state.offers = SEED_OFFERS.slice();
             var savedView = lsGet(KEYS.VIEW, 'list');
             state.view = savedView === 'grid' ? 'grid' : 'list';
+        }
+
+        async function initCloudSync() {
+            try {
+                var firebaseConfig = {
+                    apiKey: "AIzaSyCXQYLhyOunvsNLl_Hhdf8ox-hwsnewui0",
+                    authDomain: "isteriz-app.firebaseapp.com",
+                    projectId: "isteriz-app",
+                    storageBucket: "isteriz-app.firebasestorage.app",
+                    messagingSenderId: "145410295079",
+                    appId: "1:145410295079:web:63fb0345269eb3167f5502",
+                    measurementId: "G-PTTLC77KBS"
+                };
+                var app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                await signInAnonymously(auth);
+                fbUser = auth.currentUser;
+                if (!fbUser) return;
+
+                // Gerçek zamanlı İlanlar dinleyicisi
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'listings'), function (snap) {
+                    var cloudList = [];
+                    snap.forEach(function (d) { cloudList.push(d.data()); });
+                    if (cloudList.length > 0) {
+                        state.listings = cloudList;
+                        renderCategoryPills();
+                        renderListings();
+                    }
+                }, function (err) { console.error(err); });
+
+                // Gerçek zamanlı Kullanıcılar dinleyicisi
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'users'), function (snap) {
+                    var cloudUsers = [];
+                    snap.forEach(function (d) { cloudUsers.push(d.data()); });
+                    if (cloudUsers.length > 0) {
+                        state.users = cloudUsers;
+                    }
+                }, function (err) { console.error(err); });
+
+                // Gerçek zamanlı Mesajlar dinleyicisi
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), function (snap) {
+                    var cloudMsgs = [];
+                    snap.forEach(function (d) { cloudMsgs.push(d.data()); });
+                    if (cloudMsgs.length > 0) {
+                        state.messages = cloudMsgs;
+                        updateBadges();
+                        if (!$('modal-inbox').classList.contains('hidden') && state.inboxTab === 'messages') {
+                            renderInboxMessages();
+                        }
+                    }
+                }, function (err) { console.error(err); });
+
+                // Gerçek zamanlı Teklifler dinleyicisi
+                onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'offers'), function (snap) {
+                    var cloudOffers = [];
+                    snap.forEach(function (d) { cloudOffers.push(d.data()); });
+                    if (cloudOffers.length > 0) {
+                        state.offers = cloudOffers;
+                        updateBadges();
+                        renderListings();
+                        if (!$('modal-inbox').classList.contains('hidden') && state.inboxTab === 'offers') {
+                            renderInboxOffers();
+                        }
+                    }
+                }, function (err) { console.error(err); });
+            } catch (e) {
+                console.error('Bulut senkronizasyon hatası:', e);
+            }
+        }
+
+        async function saveCloudDoc(colName, id, data) {
+            if (!db || !fbUser) return false;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id), data);
+                return true;
+            } catch (e) {
+                console.error('Kayıt hatası:', e);
+                return false;
+            }
         }
 
         function openModal(id) {
@@ -713,8 +830,8 @@
 
         function matchQuery(item, raw) {
             if (!raw) return true;
-            var clean = raw.replace('#', '').replace('ist-', '').replace('ist', '');
-            var code = fmtCode(item.no).toLowerCase();
+            var clean = raw.replace('#', '').replace('al-', '').replace('st-', '').replace('ist-', '').replace('al', '').replace('st', '').replace('ist', '');
+            var code = fmtCode(item.no, item.type).toLowerCase();
             if (code.indexOf(raw) !== -1 || (clean && String(item.no).indexOf(clean) !== -1)) return true;
             var blob = (item.title + ' ' + item.desc + ' ' + item.category + ' ' + item.city).toLowerCase();
             return blob.indexOf(raw) !== -1;
@@ -782,7 +899,7 @@
                 var imgs = Array.isArray(item.images) ? item.images : [];
                 var cover = imgs[0] || null;
                 var offersCount = state.offers.filter(function (o) { return o.listingId === item.id; }).length;
-                var code = fmtCode(item.no);
+                var code = fmtCode(item.no, item.type);
 
                 if (state.view === 'list') {
                     var thumb = cover
@@ -951,7 +1068,7 @@
             if (!item) return;
             state.activeListingId = id;
             var isBuy = item.type === 'BUY';
-            $('d-copy-no').textContent = fmtCode(item.no);
+            $('d-copy-no').textContent = fmtCode(item.no, item.type);
             $('d-type-badge').textContent = isBuy ? 'Alıcı İlanı' : 'Satıcı İlanı';
             $('d-type-badge').className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-lg ' + (isBuy ? 'bg-blue-50 text-blue-700' : 'bg-violet-50 text-violet-700');
             $('d-cat-badge').textContent = item.category;
@@ -988,11 +1105,12 @@
         function pushMessage(item, recipientId, recipientName, text) {
             var uid = state.currentUser.id;
             var tId = buildThreadId(item.id, uid, recipientId);
-            state.messages.push({
+            var msgObj = {
                 id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
                 threadId: tId,
                 listingId: item.id,
                 listingNo: item.no,
+                listingType: item.type || 'BUY',
                 listingTitle: item.title,
                 senderId: uid,
                 senderName: state.currentUser.name,
@@ -1002,8 +1120,9 @@
                 date: 'Az önce',
                 createdAt: Date.now(),
                 readBy: [uid]
-            });
-            lsSet(KEYS.MESSAGES, state.messages);
+            };
+            state.messages.push(msgObj);
+            saveCloudDoc('messages', msgObj.id, msgObj);
             updateBadges();
             return tId;
         }
@@ -1058,7 +1177,7 @@
                 var otherId = m.senderId === uid ? m.recipientId : m.senderId;
                 var unread = m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1 ? 1 : 0;
                 if (!map[m.threadId]) {
-                    map[m.threadId] = { threadId: m.threadId, listingId: m.listingId, listingNo: m.listingNo, listingTitle: m.listingTitle, otherId: otherId, otherName: otherName, last: m, unread: unread };
+                    map[m.threadId] = { threadId: m.threadId, listingId: m.listingId, listingNo: m.listingNo, listingType: m.listingType || 'BUY', listingTitle: m.listingTitle, otherId: otherId, otherName: otherName, last: m, unread: unread };
                 } else {
                     if (m.createdAt >= map[m.threadId].last.createdAt) map[m.threadId].last = m;
                     map[m.threadId].unread += unread;
@@ -1085,7 +1204,7 @@
                 return '<button type="button" data-thread-id="' + esc(t.threadId) + '" class="w-full text-left px-4 py-3.5 transition flex items-start justify-between gap-2 ' + (active ? 'bg-orange-50/80 border-l-4 border-l-orange-500' : 'hover:bg-white') + '">' +
                     '<div class="min-w-0 flex-1">' +
                     '<div class="flex items-center justify-between gap-2"><span class="text-xs font-extrabold text-slate-900 truncate">' + esc(t.otherName) + '</span><span class="text-[10px] text-slate-400 shrink-0">' + esc(t.last.date) + '</span></div>' +
-                    '<div class="text-[10px] font-mono font-bold text-blue-700 truncate mt-0.5">' + fmtCode(t.listingNo) + ' • ' + esc(t.listingTitle) + '</div>' +
+                    '<div class="text-[10px] font-mono font-bold text-blue-700 truncate mt-0.5">' + fmtCode(t.listingNo, t.listingType) + ' • ' + esc(t.listingTitle) + '</div>' +
                     '<div class="text-xs text-slate-600 truncate mt-0.5">' + esc(t.last.text) + '</div>' +
                     '</div>' +
                     (t.unread > 0 ? '<span class="px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black shrink-0">' + t.unread + '</span>' : '') +
@@ -1097,16 +1216,16 @@
             state.messages.forEach(function (m) {
                 if (m.threadId === state.activeThreadId && m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1) {
                     m.readBy = (m.readBy || []).concat(uid);
+                    saveCloudDoc('messages', m.id, m);
                     changed = true;
                 }
             });
-            if (changed) { lsSet(KEYS.MESSAGES, state.messages); updateBadges(); }
+            if (changed) { updateBadges(); }
 
             var tMsgs = state.messages.filter(function (m) { return m.threadId === state.activeThreadId; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
             var cur = threads.find(function (t) { return t.threadId === state.activeThreadId; });
             $('inbox-right-header').innerHTML = '<div class="text-sm font-black text-slate-900">' + esc(cur.otherName) + '</div>' +
-                '<div class="text-[11px] text-slate-500 truncate">' + fmtCode(cur.listingNo) + ' • ' + esc(cur.listingTitle) + '</div>';
-            var body = $('inbox-right-body');
+                '<div class="text-[11px] text-slate-500 truncate">' + fmtCode(cur.listingNo, cur.listingType) + ' • ' + esc(cur.listingTitle) + '</div>';
             body.innerHTML = tMsgs.map(function (m) {
                 var mine = m.senderId === uid;
                 return '<div class="flex ' + (mine ? 'justify-end' : 'justify-start') + '">' +
@@ -1150,7 +1269,7 @@
                 var incoming = o.recipientId === uid;
                 return '<button type="button" data-offer-id="' + esc(o.id) + '" class="w-full text-left px-4 py-3.5 transition ' + (active ? 'bg-orange-50/80 border-l-4 border-l-orange-500' : 'hover:bg-white') + '">' +
                     '<div class="flex items-center justify-between gap-2 mb-1">' +
-                    '<span class="text-[10px] font-mono font-black text-slate-700">' + fmtCode(o.listingNo) + '</span>' +
+                    '<span class="text-[10px] font-mono font-black text-slate-700">' + fmtCode(o.listingNo, o.listingType) + '</span>' +
                     '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ' + sm.cls + '">' + sm.label + '</span>' +
                     '</div>' +
                     '<div class="text-xs font-extrabold text-slate-900 truncate">' + esc(o.listingTitle) + '</div>' +
@@ -1165,7 +1284,7 @@
             var isIncomingPending = sel.recipientId === uid && sel.status === 'pending';
 
             $('inbox-right-header').innerHTML = '<div class="flex items-center justify-between gap-2">' +
-                '<div><div class="text-[10px] font-mono font-black text-slate-500">' + fmtCode(sel.listingNo) + '</div><div class="text-sm font-black text-slate-900">' + esc(sel.listingTitle) + '</div></div>' +
+                '<div><div class="text-[10px] font-mono font-black text-slate-500">' + fmtCode(sel.listingNo, sel.listingType) + '</div><div class="text-sm font-black text-slate-900">' + esc(sel.listingTitle) + '</div></div>' +
                 '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 ' + sm2.cls + '">' + sm2.label + '</span>' +
                 '</div>';
 
@@ -1205,22 +1324,22 @@
         function handleOfferDecision(decision, counterPrice, counterNote) {
             var o = state.offers.find(function (x) { return x.id === state.activeOfferId; });
             if (!o || !state.currentUser) return;
-            var item = { id: o.listingId, no: o.listingNo, title: o.listingTitle };
+            var item = { id: o.listingId, no: o.listingNo, type: o.listingType || 'BUY', title: o.listingTitle };
             var msgText = '';
             if (decision === 'accept') {
                 o.status = 'accepted';
-                msgText = fmtCode(o.listingNo) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif KABUL EDİLDİ.';
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif KABUL EDİLDİ.';
                 showToast('Teklif kabul edildi.');
             } else if (decision === 'reject') {
                 o.status = 'rejected';
-                msgText = fmtCode(o.listingNo) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif reddedildi.';
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif reddedildi.';
                 showToast('Teklif reddedildi.');
             } else if (decision === 'counter') {
                 o.status = 'countered';
-                msgText = fmtCode(o.listingNo) + ' için karşı teklif: ' + fmtTL(counterPrice) + ' — ' + counterNote;
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için karşı teklif: ' + fmtTL(counterPrice) + ' — ' + counterNote;
                 showToast('Karşı teklif gönderildi.');
             }
-            lsSet(KEYS.OFFERS, state.offers);
+            saveCloudDoc('offers', o.id, o);
             pushMessage(item, o.senderId, o.senderName, msgText);
             state.counterFormOpen = false;
             renderInboxOffers();
@@ -1239,7 +1358,7 @@
             $('footer-buy').addEventListener('click', function () { setMode('BUY'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
             $('footer-sell').addEventListener('click', function () { setMode('SELL'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
             $('footer-post').addEventListener('click', function () { if (requireAuth({ type: 'create' })) openCreateModal(); });
-
+            $('footer-about').addEventListener('click', function () { openModal('modal-about'); });
             $('btn-view-list').addEventListener('click', function () { setView('list'); });
             $('btn-view-grid').addEventListener('click', function () { setView('grid'); });
             $('sort-select').addEventListener('change', function (e) { state.sort = e.target.value; renderListings(); });
@@ -1355,7 +1474,7 @@
                 }
                 var nu = { id: 'u-' + Date.now(), name: $('reg-name').value.trim(), email: email, city: $('reg-city').value, password: $('reg-password').value };
                 state.users.push(nu);
-                lsSet(KEYS.USERS, state.users);
+                saveCloudDoc('users', nu.id, nu);
                 state.currentUser = nu;
                 lsSet(KEYS.SESSION, nu);
                 updateAuthUI();
@@ -1391,7 +1510,7 @@
                 var maxNo = state.listings.reduce(function (m, x) { return Math.max(m, Number(x.no) || 1000); }, 1000);
                 var newNo = maxNo + 1;
                 var nl = {
-                    id: 'lst-' + newNo,
+                    id: 'lst-' + state.mode + '-' + newNo,
                     no: newNo,
                     type: state.mode,
                     title: title,
@@ -1406,17 +1525,13 @@
                     images: state.draftImages.slice()
                 };
                 state.listings.unshift(nl);
-                if (!lsSet(KEYS.LISTINGS, state.listings)) {
-                    state.listings.shift();
-                    showToast('Depolama alanı dolu. Daha az görsel deneyin.', true);
-                    return;
-                }
+                saveCloudDoc('listings', nl.id, nl);
                 state.category = 'Tümü';
                 e.target.reset();
                 closeModal('modal-create');
                 renderCategoryPills();
                 renderListings();
-                showToast('İlan yayınlandı: ' + fmtCode(newNo));
+                showToast('İlan yayınlandı: ' + fmtCode(newNo, nl.type));
             });
 
             // Detay içi Kopyala / Teklif / Mesaj
@@ -1431,12 +1546,11 @@
                 if (!item) return;
                 var price = parseFloat($('o-price').value);
                 var note = $('o-note').value.trim();
-                if (!price || price <= 0 || !note) return;
-
-                state.offers.unshift({
+                var offerObj = {
                     id: 'of-' + Date.now(),
                     listingId: item.id,
                     listingNo: item.no,
+                    listingType: item.type,
                     listingTitle: item.title,
                     senderId: state.currentUser.id,
                     senderName: state.currentUser.name,
@@ -1447,8 +1561,9 @@
                     status: 'pending',
                     date: 'Az önce',
                     createdAt: Date.now()
-                });
-                lsSet(KEYS.OFFERS, state.offers);
+                };
+                state.offers.unshift(offerObj);
+                saveCloudDoc('offers', offerObj.id, offerObj);
                 pushMessage(item, item.ownerId, item.ownerName, 'Teklif (' + fmtTL(price) + '): ' + note);
                 e.target.reset();
                 renderListings();
@@ -1489,7 +1604,7 @@
                 if (!sample) return;
                 var otherId = sample.senderId === state.currentUser.id ? sample.recipientId : sample.senderId;
                 var otherName = sample.senderId === state.currentUser.id ? sample.recipientName : sample.senderName;
-                pushMessage({ id: sample.listingId, no: sample.listingNo, title: sample.listingTitle }, otherId, otherName, txt);
+                pushMessage({ id: sample.listingId, no: sample.listingNo, type: sample.listingType || 'BUY', title: sample.listingTitle }, otherId, otherName, txt);
                 $('inbox-reply-input').value = '';
                 renderInboxMessages();
             });
@@ -1522,6 +1637,7 @@
             updateAuthUI();
             setMode('BUY');
             bindEvents();
+            initCloudSync();
         });
     </script>
 </body>
