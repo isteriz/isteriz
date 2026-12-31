@@ -102,6 +102,10 @@
                             <span>Mesajlar & Teklifler</span>
                             <span id="dd-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black">0</span>
                         </button>
+                        <button type="button" id="dd-open-my-listings" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center justify-between">
+                            <span>İlanlarım</span>
+                            <span id="dd-my-listings-badge" class="hidden px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black">0</span>
+                        </button>
                         <button type="button" id="dd-logout" class="w-full px-4 py-2.5 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50 text-left">Çıkış Yap</button>
                     </div>
                 </div>
@@ -418,14 +422,18 @@
                 <!-- Sol Sidebar: Sekmeler + Liste -->
                 <div class="md:col-span-5 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col min-h-0 bg-slate-50/70">
                     <div class="p-2.5 border-b border-slate-200 bg-white shrink-0">
-                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-                            <button type="button" id="inbox-tab-messages" class="py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition">
+                        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button" id="inbox-tab-messages" class="py-1.5 px-2 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1 transition">
                                 <span>Mesajlar</span>
-                                <span id="badge-tab-msg" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black leading-none">0</span>
+                                <span id="badge-tab-msg" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[9px] font-black leading-none">0</span>
                             </button>
-                            <button type="button" id="inbox-tab-offers" class="py-1.5 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+                            <button type="button" id="inbox-tab-offers" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 transition">
                                 <span>Teklifler</span>
-                                <span id="badge-tab-off" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[10px] font-black leading-none">0</span>
+                                <span id="badge-tab-off" class="hidden px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[9px] font-black leading-none">0</span>
+                            </button>
+                            <button type="button" id="inbox-tab-listings" class="py-1.5 px-2 rounded-lg text-[11px] font-bold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1 transition">
+                                <span>İlanlarım</span>
+                                <span id="badge-tab-lst" class="hidden px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-[9px] font-black leading-none">0</span>
                             </button>
                         </div>
                     </div>
@@ -564,10 +572,12 @@
             messages: [],
             offers: [],
             draftImages: [],
+            editingListingId: null,
             activeListingId: null,
             inboxTab: 'messages',
             activeThreadId: null,
             activeOfferId: null,
+            activeMyListingId: null,
             counterFormOpen: false,
             pendingAction: null
         };
@@ -664,22 +674,36 @@
                     appId: "1:145410295079:web:63fb0345269eb3167f5502",
                     measurementId: "G-PTTLC77KBS"
                 };
+
                 var app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
 
                 await signInAnonymously(auth);
                 fbUser = auth.currentUser;
-                if (!fbUser) return;
 
-                // Gerçek zamanlı İlanlar dinleyicisi
+                // Gerçek zamanlı İlanlar dinleyicisi (Örnek ilanlarla birleştirerek göster)
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'listings'), function (snap) {
-                    var cloudList = [];
-                    snap.forEach(function (d) { cloudList.push(d.data()); });
-                    if (cloudList.length > 0) {
-                        state.listings = cloudList;
-                        renderCategoryPills();
-                        renderListings();
+                    var cloudMap = {};
+                    snap.forEach(function (d) {
+                        var data = d.data();
+                        if (data && data.id) cloudMap[data.id] = data;
+                    });
+                    var merged = [];
+                    var seen = {};
+                    Object.keys(cloudMap).forEach(function (id) {
+                        merged.push(cloudMap[id]);
+                        seen[id] = true;
+                    });
+                    SEED_LISTINGS.forEach(function (seed) {
+                        if (!seen[seed.id]) merged.push(seed);
+                    });
+                    state.listings = merged;
+                    updateBadges();
+                    renderCategoryPills();
+                    renderListings();
+                    if (!$('modal-inbox').classList.contains('hidden') && state.inboxTab === 'listings') {
+                        renderInboxMyListings();
                     }
                 }, function (err) { console.error(err); });
 
@@ -988,10 +1012,10 @@
 
         function switchAuthTab(tab) {
             var isLogin = tab === 'login';
+            $('tab-login').className = 'py-2 rounded-lg text-xs font-bold transition ' + (isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            $('tab-register').className = 'py-2 rounded-lg text-xs font-bold transition ' + (!isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
             $('form-login').classList.toggle('hidden', !isLogin);
             $('form-register').classList.toggle('hidden', isLogin);
-            $('tab-login').className = isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-            $('tab-register').className = !isLogin ? 'py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition' : 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
             $('auth-error').classList.add('hidden');
         }
 
@@ -1000,20 +1024,45 @@
             state.pendingAction = null;
             if (!act) return;
             if (act.type === 'create') openCreateModal();
-            if (act.type === 'inbox') openInboxModal('messages');
-            if (act.type === 'detail' && act.id) openDetailModal(act.id);
+            else if (act.type === 'inbox') openInboxModal('messages');
+            else if (act.type === 'detail' && act.id) openDetailModal(act.id);
         }
 
-        // --- İLAN VER & GÖRSEL SIKIŞTIRMA ---
+        // --- İLAN VER / GÜNCELLE & GÖRSEL SIKIŞTIRMA ---
         function openCreateModal() {
+            state.editingListingId = null;
             var isBuy = state.mode === 'BUY';
             $('create-title').textContent = isBuy ? 'Yeni Alıcı İlanı' : 'Yeni Satıcı İlanı';
             $('c-price-label').textContent = isBuy ? 'Maksimum Bütçe (TL)' : 'Satış Fiyatı (TL)';
+            $('c-submit-btn').textContent = 'İlanı Yayınla';
             $('c-submit-btn').className = 'px-6 py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition ' + (isBuy ? 'bg-blue-700 hover:bg-blue-800' : 'bg-violet-700 hover:bg-violet-800');
             $('create-error').classList.add('hidden');
+            $('form-create').reset();
             state.draftImages = [];
             $('c-img-input').value = '';
             renderDraftImages();
+            openModal('modal-create');
+        }
+
+        function openEditModal(listingId) {
+            var item = state.listings.find(function (l) { return l.id === listingId; });
+            if (!item || !state.currentUser || item.ownerId !== state.currentUser.id) return;
+            state.editingListingId = item.id;
+            var isBuy = item.type === 'BUY';
+            $('create-title').textContent = 'İlanı Güncelle (' + fmtCode(item.no, item.type) + ')';
+            $('c-price-label').textContent = isBuy ? 'Maksimum Bütçe (TL)' : 'Satış Fiyatı (TL)';
+            $('c-submit-btn').textContent = 'Değişiklikleri Kaydet';
+            $('c-submit-btn').className = 'px-6 py-2.5 rounded-xl font-bold text-sm text-white shadow-md transition ' + (isBuy ? 'bg-blue-700 hover:bg-blue-800' : 'bg-violet-700 hover:bg-violet-800');
+            $('create-error').classList.add('hidden');
+            $('c-category').value = item.category;
+            $('c-city').value = item.city;
+            $('c-title').value = item.title;
+            $('c-price').value = item.price;
+            $('c-desc').value = item.desc;
+            state.draftImages = Array.isArray(item.images) ? item.images.slice() : [];
+            $('c-img-input').value = '';
+            renderDraftImages();
+            closeModal('modal-inbox');
             openModal('modal-create');
         }
 
@@ -1131,6 +1180,7 @@
             var uid = state.currentUser ? state.currentUser.id : null;
             var unreadMsg = 0;
             var pendingOff = 0;
+            var myListingsCount = 0;
             if (uid) {
                 unreadMsg = state.messages.filter(function (m) {
                     return m.recipientId === uid && (m.readBy || []).indexOf(uid) === -1;
@@ -1138,21 +1188,28 @@
                 pendingOff = state.offers.filter(function (o) {
                     return o.recipientId === uid && o.status === 'pending';
                 }).length;
+                myListingsCount = state.listings.filter(function (l) {
+                    return l.ownerId === uid;
+                }).length;
             }
             var total = unreadMsg + pendingOff;
             $('header-unread-badge').textContent = total;
             $('header-unread-badge').classList.toggle('hidden', total === 0);
             $('dd-unread-badge').textContent = total;
             $('dd-unread-badge').classList.toggle('hidden', total === 0);
+            $('dd-my-listings-badge').textContent = myListingsCount;
+            $('dd-my-listings-badge').classList.toggle('hidden', myListingsCount === 0);
             $('badge-tab-msg').textContent = unreadMsg;
             $('badge-tab-msg').classList.toggle('hidden', unreadMsg === 0);
             $('badge-tab-off').textContent = pendingOff;
             $('badge-tab-off').classList.toggle('hidden', pendingOff === 0);
+            $('badge-tab-lst').textContent = myListingsCount;
+            $('badge-tab-lst').classList.toggle('hidden', myListingsCount === 0);
         }
 
         function openInboxModal(tab) {
             if (!requireAuth({ type: 'inbox' })) return;
-            state.inboxTab = tab === 'offers' ? 'offers' : 'messages';
+            state.inboxTab = tab === 'offers' ? 'offers' : (tab === 'listings' ? 'listings' : 'messages');
             state.counterFormOpen = false;
             $('inbox-user-label').textContent = state.currentUser.name;
             switchInboxTab(state.inboxTab);
@@ -1160,12 +1217,16 @@
         }
 
         function switchInboxTab(tab) {
-            state.inboxTab = tab === 'offers' ? 'offers' : 'messages';
+            state.inboxTab = tab === 'offers' ? 'offers' : (tab === 'listings' ? 'listings' : 'messages');
             var isMsg = state.inboxTab === 'messages';
-            $('inbox-tab-messages').className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ' + (isMsg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
-            $('inbox-tab-offers').className = 'py-1.5 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ' + (!isMsg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            var isOff = state.inboxTab === 'offers';
+            var isLst = state.inboxTab === 'listings';
+            $('inbox-tab-messages').className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition ' + (isMsg ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            $('inbox-tab-offers').className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition ' + (isOff ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
+            $('inbox-tab-listings').className = 'py-1.5 px-2 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition ' + (isLst ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900');
             if (isMsg) renderInboxMessages();
-            else renderInboxOffers();
+            else if (isOff) renderInboxOffers();
+            else renderInboxMyListings();
         }
 
         function getUserThreads() {
@@ -1224,6 +1285,7 @@
 
             var tMsgs = state.messages.filter(function (m) { return m.threadId === state.activeThreadId; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
             var cur = threads.find(function (t) { return t.threadId === state.activeThreadId; });
+            var body = $('inbox-right-body');
             $('inbox-right-header').innerHTML = '<div class="text-sm font-black text-slate-900">' + esc(cur.otherName) + '</div>' +
                 '<div class="text-[11px] text-slate-500 truncate">' + fmtCode(cur.listingNo, cur.listingType) + ' • ' + esc(cur.listingTitle) + '</div>';
             body.innerHTML = tMsgs.map(function (m) {
@@ -1321,22 +1383,101 @@
                 '</div>';
         }
 
+        function renderInboxMyListings() {
+            $('inbox-reply-form').classList.add('hidden');
+            var uid = state.currentUser.id;
+            var myList = state.listings.filter(function (l) {
+                return l.ownerId === uid;
+            }).sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+            var left = $('inbox-left-list');
+            if (myList.length === 0) {
+                left.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Henüz yayınladığınız bir ilan yok.</div>';
+                $('inbox-right-header').innerHTML = '<div class="text-xs font-bold text-slate-500">İlan bulunamadı</div>';
+                $('inbox-right-body').innerHTML = '';
+                return;
+            }
+            if (!state.activeMyListingId || !myList.some(function (l) { return l.id === state.activeMyListingId; })) {
+                state.activeMyListingId = myList[0].id;
+            }
+
+            left.innerHTML = myList.map(function (l) {
+                var active = l.id === state.activeMyListingId;
+                var isBuy = l.type === 'BUY';
+                return '<button type="button" data-my-listing-id="' + esc(l.id) + '" class="w-full text-left px-4 py-3.5 transition ' + (active ? 'bg-blue-50/80 border-l-4 border-l-blue-600' : 'hover:bg-white') + '">' +
+                    '<div class="flex items-center justify-between gap-2 mb-1">' +
+                    '<span class="text-[10px] font-mono font-black text-slate-700">' + fmtCode(l.no, l.type) + '</span>' +
+                    '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full ' + (isBuy ? 'bg-blue-100 text-blue-700' : 'bg-violet-100 text-violet-700') + '">' + (isBuy ? 'Alıcı' : 'Satıcı') + '</span>' +
+                    '</div>' +
+                    '<div class="text-xs font-extrabold text-slate-900 truncate">' + esc(l.title) + '</div>' +
+                    '<div class="flex items-center justify-between mt-1 text-[11px] text-slate-500">' +
+                    '<span>' + esc(l.category) + ' • ' + esc(l.city) + '</span>' +
+                    '<span class="font-black text-slate-900">' + fmtTL(l.price) + '</span>' +
+                    '</div></button>';
+            }).join('');
+
+            var sel = myList.find(function (l) { return l.id === state.activeMyListingId; });
+            var isBuy2 = sel.type === 'BUY';
+            var cover = (Array.isArray(sel.images) && sel.images[0]) ? sel.images[0] : null;
+            var offerCnt = state.offers.filter(function (o) { return o.listingId === sel.id; }).length;
+
+            $('inbox-right-header').innerHTML = '<div class="flex items-center justify-between gap-2">' +
+                '<div><div class="text-[10px] font-mono font-black text-slate-500">' + fmtCode(sel.no, sel.type) + '</div><div class="text-sm font-black text-slate-900">' + esc(sel.title) + '</div></div>' +
+                '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ' + (isBuy2 ? 'bg-blue-100 text-blue-700' : 'bg-violet-100 text-violet-700') + '">' + (isBuy2 ? 'Alıcı İlanı' : 'Satıcı İlanı') + '</span>' +
+                '</div>';
+
+            $('inbox-right-body').innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm">' +
+                (cover ? '<div class="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 h-40"><img src="' + cover + '" class="w-full h-full object-cover" alt=""></div>' : '') +
+                '<div class="flex items-center justify-between gap-3 flex-wrap">' +
+                '<div class="text-xs text-slate-600 space-y-0.5">' +
+                '<div><strong>Kategori:</strong> ' + esc(sel.category) + '</div>' +
+                '<div><strong>Şehir:</strong> ' + esc(sel.city) + '</div>' +
+                '<div><strong>Teklif Sayısı:</strong> ' + offerCnt + '</div>' +
+                '</div>' +
+                '<div class="text-right">' +
+                '<div class="text-[10px] font-bold text-slate-400 uppercase">' + (isBuy2 ? 'Maks. Bütçe' : 'Satış Fiyatı') + '</div>' +
+                '<div class="text-2xl font-black text-slate-900">' + fmtTL(sel.price) + '</div>' +
+                '</div></div>' +
+                '<div class="bg-slate-50 border border-slate-100 rounded-xl p-3.5 text-xs text-slate-700 leading-relaxed">' + esc(sel.desc) + '</div>' +
+                '<div class="pt-2 border-t border-slate-200 flex justify-end gap-2">' +
+                '<button type="button" data-open-edit="' + esc(sel.id) + '" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-sm transition">İlanı Güncelle</button>' +
+                '</div></div>';
+        }
+
         function handleOfferDecision(decision, counterPrice, counterNote) {
             var o = state.offers.find(function (x) { return x.id === state.activeOfferId; });
-            if (!o || !state.currentUser) return;
+            if (!o) return;
             var item = { id: o.listingId, no: o.listingNo, type: o.listingType || 'BUY', title: o.listingTitle };
             var msgText = '';
             if (decision === 'accept') {
                 o.status = 'accepted';
-                msgText = fmtCode(o.listingNo, o.listingType) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif KABUL EDİLDİ.';
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için ' + fmtTL(o.price) + ' tutarındaki teklifiniz KABUL EDİLDİ.';
                 showToast('Teklif kabul edildi.');
             } else if (decision === 'reject') {
                 o.status = 'rejected';
-                msgText = fmtCode(o.listingNo, o.listingType) + ' için verdiğiniz ' + fmtTL(o.price) + ' tutarındaki teklif reddedildi.';
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için ' + fmtTL(o.price) + ' tutarındaki teklifiniz reddedildi.';
                 showToast('Teklif reddedildi.');
             } else if (decision === 'counter') {
                 o.status = 'countered';
-                msgText = fmtCode(o.listingNo, o.listingType) + ' için karşı teklif: ' + fmtTL(counterPrice) + ' — ' + counterNote;
+                msgText = fmtCode(o.listingNo, o.listingType) + ' için Karşı Teklif (' + fmtTL(counterPrice) + '): ' + counterNote;
+                var co = {
+                    id: 'of-' + Date.now(),
+                    listingId: o.listingId,
+                    listingNo: o.listingNo,
+                    listingType: o.listingType || 'BUY',
+                    listingTitle: o.listingTitle,
+                    senderId: state.currentUser.id,
+                    senderName: state.currentUser.name,
+                    recipientId: o.senderId,
+                    recipientName: o.senderName,
+                    price: counterPrice,
+                    note: counterNote,
+                    status: 'pending',
+                    date: 'Az önce',
+                    createdAt: Date.now()
+                };
+                state.offers.unshift(co);
+                saveCloudDoc('offers', co.id, co);
                 showToast('Karşı teklif gönderildi.');
             }
             saveCloudDoc('offers', o.id, o);
@@ -1376,6 +1517,7 @@
             });
             $('btn-user-menu').addEventListener('click', function () { $('user-dropdown').classList.toggle('hidden'); });
             $('dd-open-messages').addEventListener('click', function () { $('user-dropdown').classList.add('hidden'); openInboxModal('messages'); });
+            $('dd-open-my-listings').addEventListener('click', function () { $('user-dropdown').classList.add('hidden'); openInboxModal('listings'); });
             $('dd-logout').addEventListener('click', function () {
                 state.currentUser = null;
                 lsSet(KEYS.SESSION, null);
@@ -1507,6 +1649,26 @@
                     $('create-error').classList.remove('hidden');
                     return;
                 }
+                if (state.editingListingId) {
+                    var existing = state.listings.find(function (l) { return l.id === state.editingListingId; });
+                    if (existing) {
+                        existing.category = $('c-category').value;
+                        existing.city = $('c-city').value;
+                        existing.title = title;
+                        existing.price = price;
+                        existing.desc = $('c-desc').value.trim();
+                        existing.images = state.draftImages.slice();
+                        existing.date = 'Güncellendi';
+                        saveCloudDoc('listings', existing.id, existing);
+                        showToast('İlan güncellendi: ' + fmtCode(existing.no, existing.type));
+                    }
+                    state.editingListingId = null;
+                    e.target.reset();
+                    closeModal('modal-create');
+                    renderCategoryPills();
+                    renderListings();
+                    return;
+                }
                 var maxNo = state.listings.reduce(function (m, x) { return Math.max(m, Number(x.no) || 1000); }, 1000);
                 var newNo = maxNo + 1;
                 var nl = {
@@ -1529,6 +1691,7 @@
                 state.category = 'Tümü';
                 e.target.reset();
                 closeModal('modal-create');
+                updateBadges();
                 renderCategoryPills();
                 renderListings();
                 showToast('İlan yayınlandı: ' + fmtCode(newNo, nl.type));
@@ -1587,12 +1750,15 @@
             // Mesajlar & Teklifler Merkezi
             $('inbox-tab-messages').addEventListener('click', function () { switchInboxTab('messages'); });
             $('inbox-tab-offers').addEventListener('click', function () { switchInboxTab('offers'); });
+            $('inbox-tab-listings').addEventListener('click', function () { switchInboxTab('listings'); });
 
             $('inbox-left-list').addEventListener('click', function (e) {
                 var tBtn = e.target.closest('[data-thread-id]');
                 if (tBtn) { state.activeThreadId = tBtn.getAttribute('data-thread-id'); renderInboxMessages(); return; }
                 var oBtn = e.target.closest('[data-offer-id]');
-                if (oBtn) { state.activeOfferId = oBtn.getAttribute('data-offer-id'); state.counterFormOpen = false; renderInboxOffers(); }
+                if (oBtn) { state.activeOfferId = oBtn.getAttribute('data-offer-id'); state.counterFormOpen = false; renderInboxOffers(); return; }
+                var lBtn = e.target.closest('[data-my-listing-id]');
+                if (lBtn) { state.activeMyListingId = lBtn.getAttribute('data-my-listing-id'); renderInboxMyListings(); }
             });
 
             $('inbox-reply-form').addEventListener('submit', function (e) {
@@ -1617,6 +1783,8 @@
                     else handleOfferDecision(dec);
                 }
                 if (e.target.closest('#btn-cancel-counter')) { state.counterFormOpen = false; renderInboxOffers(); }
+                var editBtn = e.target.closest('[data-open-edit]');
+                if (editBtn) { openEditModal(editBtn.getAttribute('data-open-edit')); }
             });
 
             $('inbox-right-body').addEventListener('submit', function (e) {
